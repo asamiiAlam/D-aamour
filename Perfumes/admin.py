@@ -1,9 +1,9 @@
 from django.contrib import admin
 
 # Register your models here.
-from . models import FragranceFamily,Product
+from . models import FragranceFamily,Product, ProductFragranceLayer
 from django.contrib import admin
-from .models import FragranceFamily, Product,Product_Pictures
+from .models import FragranceFamily, Product,Product_Pictures,Discover_Layer_pictures
 
 
 class FragranceFamilyAdmin(admin.ModelAdmin):
@@ -24,5 +24,20 @@ class ProductAdmin(admin.ModelAdmin):
     def get_fragrance_families(self, obj):
         return ", ".join([family.name for family in obj.fragrance_families.all()])
 admin.site.register(Product, ProductAdmin)
+
+
+class ProductFragranceLayerAdmin(admin.ModelAdmin):
+    list_display = ('product', 'layer_type', 'title')
+    list_filter = ('layer_type',)
+
+admin.site.register(ProductFragranceLayer, ProductFragranceLayerAdmin)
+
+
+class Discover_Layer_picturesAdmin(admin.ModelAdmin):
+    list_display = ('product', 'image')
+
+admin.site.register(Discover_Layer_pictures, Discover_Layer_picturesAdmin)
+
+
 
 

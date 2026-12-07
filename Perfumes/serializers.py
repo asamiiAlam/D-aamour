@@ -1,12 +1,12 @@
 from rest_framework import serializers
-from .models import Product,Product_Pictures,FragranceFamily
+from .models import Discover_Layer_pictures, Product,Product_Pictures,FragranceFamily,ProductFragranceLayer
 from django.db import transaction
 
 
 class FragranceFamilySerializer(serializers.ModelSerializer):
     class Meta:
         model = FragranceFamily
-        fields = ['id', 'name', 'description']
+        fields = ['id', 'name', 'description', 'picture', 'title']
 class ProductPictureSerializer(serializers.ModelSerializer):
 
     class Meta:
@@ -51,7 +51,16 @@ class ProductSerializer(serializers.ModelSerializer):
             'images',
             'pictures',
             'created_at',
-            'updated_at'
+            'updated_at',
+            'benefits',
+            'how_to_use',
+            'impression_title',
+            'impression_description',
+            'impression_keywords',
+            'impression_button_text',
+            'impression_pic',
+            'best_selling',
+            'new_arrival'
         ]
 
         read_only_fields = [
@@ -63,7 +72,9 @@ class ProductSerializer(serializers.ModelSerializer):
     def create(self, validated_data):
 
         images = validated_data.pop('images', [])
-
+        if not images:
+                raise serializers.ValidationError("At least one image is required.")
+        
         with transaction.atomic():
 
             product = super().create(validated_data)
@@ -79,6 +90,7 @@ class ProductSerializer(serializers.ModelSerializer):
     def update(self, instance, validated_data):
 
         images = validated_data.pop('images', [])
+        
 
         with transaction.atomic():
 
@@ -91,3 +103,20 @@ class ProductSerializer(serializers.ModelSerializer):
                 )
 
         return product
+class FragranceLayerSerializer(serializers.ModelSerializer):
+    product=serializers.PrimaryKeyRelatedField(queryset=Product.objects.all())
+
+    class Meta:
+        model = ProductFragranceLayer
+        fields = ['id', 'title','keyword','description','product','layer_type','small_pic','notes']
+
+from rest_framework.relations import StringRelatedField
+class DiscoverLayer_pic_Serializer(serializers.ModelSerializer):
+    product=StringRelatedField( read_only=True)
+    class Meta:
+        model = Discover_Layer_pictures
+        fields = ['id', 'product','image']
+
+    
+
+

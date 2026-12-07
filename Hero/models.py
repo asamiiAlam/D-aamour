@@ -27,7 +27,12 @@ class Footer(models.Model):
     footer_logo = models.ImageField(upload_to="footer_logos/")
     address= models.TextField()
     email = models.EmailField()
-    footer_social_links = models.JSONField(default=dict)
+    fb_link = models.URLField(blank=True, null=True)
+    insta_link = models.URLField(blank=True, null=True)
+    twitter_link = models.URLField(blank=True, null=True)
+    ticktock_link = models.URLField(blank=True, null=True)
+    daamour_logo= models.ImageField(upload_to="daamour_logo/")
+
 
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
