@@ -3,7 +3,7 @@ from django.contrib import admin
 # Register your models here.
 from . models import FragranceFamily,Product, ProductFragranceLayer
 from django.contrib import admin
-from .models import FragranceFamily, Product,Product_Pictures,Discover_Layer_pictures
+from .models import FragranceFamily, Product_Impression_Section,Product,Product_Pictures,Discover_Layer_pictures
 
 
 class FragranceFamilyAdmin(admin.ModelAdmin):
@@ -41,3 +41,7 @@ admin.site.register(Discover_Layer_pictures, Discover_Layer_picturesAdmin)
 
 
 
+class Product_Impression_SectionAdmin(admin.ModelAdmin):
+    list_display = ('product', 'impression_title', 'impression_description', 'impression_button_text')
+
+admin.site.register(Product_Impression_Section, Product_Impression_SectionAdmin)

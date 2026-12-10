@@ -1,35 +1,170 @@
+from django.db import IntegrityError, transaction
 from rest_framework import serializers
 
-from . models import Hero,Footer
-class         HeroSerializer(serializers.ModelSerializer):
-    class Meta:
-        model=Hero
-        fields='__all__'
-    def create(self, validated_data):
-        if Hero.objects.exists():
-            raise serializers.ValidationError("Only one Hero instance is allowed.")
-        return super().create(validated_data)
+from Perfumes.models import Product
+from Perfumes.serializers import ProductSerializer_forhome
+
+from .models import Hero, Footer, Our_Recommendations,BrandStorySection,Our_best_seller
 
 
-class FooterSerializer(serializers.ModelSerializer):
-    class Meta:
-        model=Footer
-        fields='__all__'
+# Reusable Singleton Serializer
+class SingletonModelSerializer(serializers.ModelSerializer):
+
+    def duplicate_message(self):
+        return (
+            f"Only one {self.Meta.model.__name__} "
+            "instance is allowed. Use PATCH to update it."
+        )
+
+    def validate(self, attrs):
+
+        attrs = super().validate(attrs)
+
+        if self.instance is None and self.Meta.model.objects.exists():
+            raise serializers.ValidationError(
+                self.duplicate_message()
+            )
+
+        return attrs
+
     def create(self, validated_data):
-        if Footer.objects.exists():
-            raise serializers.ValidationError("Only one Footer instance is allowed.")
-        return super().create(validated_data)
+
+        try:
+            with transaction.atomic():
+                return super().create(validated_data)
+
+        except IntegrityError:
+
+            if self.Meta.model.objects.exists():
+                raise serializers.ValidationError(
+                    self.duplicate_message()
+                ) from None
+
+            raise
+
+    @transaction.atomic
+    def update(self, instance, validated_data):
+        return super().update(instance, validated_data)
+
+
+# Hero Serializer
+class HeroSerializer(SingletonModelSerializer):
+
+    class Meta:
+        model = Hero
+        exclude = ['singleton']
+        read_only_fields = [
+            'id',
+            'created_at',
+            'updated_at'
+        ]
+
+
+# Footer Serializer
+class FooterSerializer(SingletonModelSerializer):
+
+    class Meta:
+        model = Footer
+        exclude = ['singleton']
+        read_only_fields = [
+            'id',
+            'created_at',
+            'updated_at'
+        ]
 
     def validate_footer_links(self, value):
+
         if not isinstance(value, dict):
             raise serializers.ValidationError(
                 "Footer links must be a JSON object."
             )
+
         return value
 
-    def validate_footer_social_links(self, value):
-        if not isinstance(value, dict):
-            raise serializers.ValidationError(
-                "Footer social links must be a JSON object."
-            )
-        return value
+
+# Our Recommendations Serializer
+class OurRecommendationsSerializer(SingletonModelSerializer):
+
+    products = serializers.PrimaryKeyRelatedField(
+        many=True,
+        queryset=Product.objects.all(),
+        required=True,
+        allow_empty=False
+    )
+
+    product_details = ProductSerializer_forhome(
+        source='products',
+        many=True,
+        read_only=True
+    )
+
+    class Meta:
+        model = Our_Recommendations
+
+        fields = [
+            'id',
+            'products',
+            'product_details',
+            'created_at',
+            'updated_at'
+        ]
+
+        read_only_fields = [
+            'id',
+            'created_at',
+            'updated_at'
+        ]
+
+    def validate(self, attrs):
+
+        attrs = super().validate(attrs)
+
+        if self.instance is not None and 'products' not in attrs:
+
+            if not self.instance.products.exists():
+                raise serializers.ValidationError({
+                    'products': 'At least one product is required.'
+                })
+
+        return attrs
+
+class BrandStorySectionSerializer(SingletonModelSerializer):
+
+    class Meta:
+        model = BrandStorySection
+        exclude = ['singleton']
+        read_only_fields = [
+            'id',
+            'created_at',
+            'updated_at'
+        ]
+
+
+class Our_Best_Seller_Serializer(SingletonModelSerializer):
+
+    products = serializers.PrimaryKeyRelatedField(
+        queryset=Product.objects.all(),
+        required=True
+    )
+
+    product_details = ProductSerializer_forhome(
+        source='products',
+        read_only=True
+    )
+
+    class Meta:
+        model = Our_best_seller
+
+        fields = [
+            'id',
+            'products',
+            'product_details',
+            'created_at',
+            'updated_at'
+        ]
+
+        read_only_fields = [
+            'id',
+            'created_at',
+            'updated_at'
+        ]

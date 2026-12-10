@@ -2,7 +2,8 @@ from django.db import models
 
 # Create your models here.
 from django.db import models
-
+from django.utils.text import slugify
+from django.db import transaction
 
 class FragranceFamily(models.Model):
 
@@ -15,6 +16,8 @@ class FragranceFamily(models.Model):
         verbose_name_plural = "Fragrance Families"
     def __str__(self):
         return self.name
+
+
 
 def get_image_upload_pathof_all_products(instance, filename):
     return f'product_pictures/{instance.product.id}/{filename}'
@@ -35,12 +38,30 @@ class Product(models.Model):
         WOMEN = 'women', 'For Women'
         MEN = 'men', 'For Men'
         UNIVERSAL = 'unisex', 'Universal'
+    class category(models.TextChoices):
+        Light='light', 'Light'
+        Soft='soft', 'Soft'
+        Deep='deep', 'Deep'
     description = models.TextField()
     price=models.DecimalField(max_digits=10, decimal_places=2)
-    
+    slug=models.SlugField(
+
+        max_length=255,
+        unique=True,
+        blank=True,
+        null=True,
+        editable=False
+    )
+    mood = models.CharField(
+        max_length=20,
+        choices=category.choices,
+        blank=True,
+        null=True
+    )
     size=models.IntegerField()
     benefits=models.TextField(blank=True, null=True)
     how_to_use=models.TextField(blank=True, null=True)
+    signature_notes = models.JSONField(blank=True,null=True)
 
     name = models.CharField(max_length=255)
 
@@ -49,6 +70,11 @@ class Product(models.Model):
         choices=Gender.choices,
         default=Gender.UNIVERSAL
     )
+    mood= models.CharField(
+        max_length=20,
+        blank=True,
+        null=True
+    )
 
     fragrance_families = models.ManyToManyField(
         FragranceFamily,
@@ -56,20 +82,32 @@ class Product(models.Model):
         blank=True
     )
 
-    #impression_section
-    impression_title = models.CharField(max_length=255)
-    impression_description = models.TextField()
-    impression_keywords= models.JSONField()
-    impression_button_text= models.CharField(max_length=255)
-    impression_pic= models.ImageField(upload_to=get_image_upload_path_of_impressions, blank=True, null=True)
+    
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     best_selling=models.BooleanField(default=False)
     new_arrival=models.BooleanField(default=False)
 
+    @transaction.atomic
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            self.slug =f"{self.name}-{self.id}"
+        super().save(*args, **kwargs)
+
     def __str__(self):
         return self.name
+class Product_Impression_Section(models.Model):
+    product = models.OneToOneField('Product', on_delete=models.CASCADE, related_name='impression_picture')
+    impression_title = models.CharField(max_length=255)
+    impression_description = models.TextField()
+    impression_keywords= models.JSONField()
+    impression_button_text= models.CharField(max_length=255)
+    impression_pic= models.ImageField(upload_to=get_image_upload_path_of_impressions)
+    
+
+    def __str__(self):
+        return f"Impression Picture for {self.product.name}"
 
 
 def get_layer_image_upload_path(instance, filename):

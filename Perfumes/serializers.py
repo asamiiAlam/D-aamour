@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from .models import Discover_Layer_pictures, Product,Product_Pictures,FragranceFamily,ProductFragranceLayer
+from .models import Discover_Layer_pictures,Product, Product_Impression_Section,Product_Pictures,FragranceFamily,ProductFragranceLayer
 from django.db import transaction
 
 
@@ -16,7 +16,11 @@ class ProductPictureSerializer(serializers.ModelSerializer):
 
 
 
+
+
 class ProductSerializer(serializers.ModelSerializer):
+
+   
 
     # Multiple images coming from frontend
     images = serializers.ListField(
@@ -30,12 +34,18 @@ class ProductSerializer(serializers.ModelSerializer):
         many=True,
         read_only=True
     )
+    all_fragrance_families = FragranceFamilySerializer(
+        many=True,
+        read_only=True,
+        source='fragrance_families'
+    )
 
     # Accept fragrance family IDs
     fragrance_families = serializers.PrimaryKeyRelatedField(
         many=True,
         queryset=FragranceFamily.objects.all()
     )
+    
 
     class Meta:
         model = Product
@@ -48,8 +58,11 @@ class ProductSerializer(serializers.ModelSerializer):
             'size',
             'gender',
             'fragrance_families',
+            'all_fragrance_families',
             'images',
             'pictures',
+            'signature_notes',
+            'mood',
             'created_at',
             'updated_at',
             'benefits',
@@ -60,6 +73,7 @@ class ProductSerializer(serializers.ModelSerializer):
             'impression_button_text',
             'impression_pic',
             'best_selling',
+            'category',
             'new_arrival'
         ]
 
@@ -118,5 +132,28 @@ class DiscoverLayer_pic_Serializer(serializers.ModelSerializer):
         fields = ['id', 'product','image']
 
     
+
+
+#fragrance Family serializer 2
+class FragranceFamilySerializer_forhome(serializers.ModelSerializer):
+    class Meta:
+        model = FragranceFamily
+        fields = ['id', 'name' ,'title']
+
+#Product Serializer 2
+class ProductSerializer_forhome(serializers.ModelSerializer):
+    fragrance_families = FragranceFamilySerializer_forhome(many=True, read_only=True)
+    class Meta:
+        model = Product
+        fields = ['id', 'name',  'price', 'size', 'gender', 'fragrance_families', 'created_at', 'updated_at','best_selling', 'new_arrival']
+
+
+#product impression section serializer
+class Product_Impression_Section_Serializer(serializers.ModelSerializer):
+
+
+    class Meta:
+        model = Product_Impression_Section
+        fields = ['id', 'product', 'impression_title', 'impression_description', 'impression_keywords', 'impression_button_text', 'impression_pic']
 
 
