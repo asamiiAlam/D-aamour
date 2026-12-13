@@ -44,6 +44,9 @@ INSTALLED_APPS = [
     'Perfumes',
     'Fragrances',
     'rest_framework_simplejwt.token_blacklist',
+    'Story',
+
+    'Contact',
 ]
 
 MIDDLEWARE = [

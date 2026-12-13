@@ -43,6 +43,8 @@ urlpatterns = [
         TokenRefreshView.as_view(),
         name='token_refresh'
     ),
+    path('story/', include('Story.urls')),
+    path('contact/', include('Contact.urls')),
    
 
 ]
