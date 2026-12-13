@@ -55,6 +55,7 @@ class ProductSerializer(serializers.ModelSerializer):
             'name',
             'description',
             'price',
+            'slug',
             'size',
             'gender',
             'fragrance_families',
@@ -67,13 +68,9 @@ class ProductSerializer(serializers.ModelSerializer):
             'updated_at',
             'benefits',
             'how_to_use',
-            'impression_title',
-            'impression_description',
-            'impression_keywords',
-            'impression_button_text',
-            'impression_pic',
+        
             'best_selling',
-            'category',
+            'mood',
             'new_arrival'
         ]
 
@@ -81,6 +78,7 @@ class ProductSerializer(serializers.ModelSerializer):
             'id',
             'created_at',
             'updated_at'
+            'slug'
         ]
 
     def create(self, validated_data):
@@ -118,7 +116,7 @@ class ProductSerializer(serializers.ModelSerializer):
 
         return product
 class FragranceLayerSerializer(serializers.ModelSerializer):
-    product=serializers.PrimaryKeyRelatedField(queryset=Product.objects.all())
+    product=serializers.PrimaryKeyRelatedField(read_only=True)
 
     class Meta:
         model = ProductFragranceLayer

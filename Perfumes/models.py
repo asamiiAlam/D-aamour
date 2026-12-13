@@ -38,7 +38,7 @@ class Product(models.Model):
         WOMEN = 'women', 'For Women'
         MEN = 'men', 'For Men'
         UNIVERSAL = 'unisex', 'Universal'
-    class category(models.TextChoices):
+    class Mood(models.TextChoices):
         Light='light', 'Light'
         Soft='soft', 'Soft'
         Deep='deep', 'Deep'
@@ -50,14 +50,9 @@ class Product(models.Model):
         unique=True,
         blank=True,
         null=True,
-        editable=False
+  
     )
-    mood = models.CharField(
-        max_length=20,
-        choices=category.choices,
-        blank=True,
-        null=True
-    )
+
     size=models.IntegerField()
     benefits=models.TextField(blank=True, null=True)
     how_to_use=models.TextField(blank=True, null=True)
@@ -72,6 +67,7 @@ class Product(models.Model):
     )
     mood= models.CharField(
         max_length=20,
+        choices=Mood.choices,
         blank=True,
         null=True
     )
@@ -88,12 +84,13 @@ class Product(models.Model):
 
     best_selling=models.BooleanField(default=False)
     new_arrival=models.BooleanField(default=False)
-
     @transaction.atomic
     def save(self, *args, **kwargs):
-        if not self.slug:
-            self.slug =f"{self.name}-{self.id}"
         super().save(*args, **kwargs)
+
+        if not self.slug:
+            self.slug = f"{slugify(self.name)}-{self.pk}"
+            super().save(update_fields=['slug'])
 
     def __str__(self):
         return self.name

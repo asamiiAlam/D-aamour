@@ -1,72 +1,146 @@
-from django.shortcuts import render
 
-from .models import Find_The_Character_That_Speaks_For_You, First_Impression, FragrancePageHero, Notes
-from .serializers import Find_The_Character_That_Speaks_For_YouSerializer, First_ImpressionSerializer, FragrancePageHeroSerializer, NotesSerializer
+from django.http import Http404
+
 from rest_framework import generics
-# Create your views here.
+
+from Daamour.permissions import IsStaffOrReadOnly
+
+from .models import (
+    Find_The_Character_That_Speaks_For_You,
+    First_Impression,
+    FragrancePageHero,
+    Notes
+)
+
+from .serializers import (
+    Find_The_Character_That_Speaks_For_YouSerializer,
+    First_ImpressionSerializer,
+    FragrancePageHeroSerializer,
+    NotesSerializer
+)
 
 
+# ==========================================
+# REUSABLE MIXINS
+# ==========================================
 
-class FragrancePageHeroViewSet(generics.ListCreateAPIView):
-    queryset = FragrancePageHero.objects.all()
-    serializer_class = FragrancePageHeroSerializer
+class StaffOnlyWriteMixin:
+    permission_classes = [IsStaffOrReadOnly]
 
 
-
-
-class FragrancePageHeroDetailView(generics.RetrieveUpdateAPIView):
-    queryset = FragrancePageHero.objects.all()
-    serializer_class = FragrancePageHeroSerializer
+class SingletonObjectMixin:
 
     def get_object(self):
-        obj = self.queryset.first()
-        if not obj:
-            obj = FragrancePageHero.objects.create()
+
+        queryset = self.filter_queryset(
+            self.get_queryset()
+        )
+
+        obj = queryset.first()
+
+        if obj is None:
+            raise Http404("This section has not been created yet.")
+
+        self.check_object_permissions(
+            self.request,
+            obj
+        )
+
         return obj
 
 
-class First_ImpressionViewSet(generics.ListCreateAPIView):
-    queryset = First_Impression.objects.all()
-    serializer_class = First_ImpressionSerializer
+# ==========================================
+# FRAGRANCE PAGE HERO
+# ==========================================
 
-class First_ImpressionDetailView(generics.RetrieveUpdateAPIView):
-    queryset = First_Impression.objects.all()
-    serializer_class = First_ImpressionSerializer
-
-    def get_object(self):
-        obj = self.queryset.first()
-        if not obj:
-            obj = First_Impression.objects.create()
-        return obj
-
-
-
-#Notes Section 
-
-
-class NotesViewSet(generics.ListCreateAPIView):
-    queryset = Notes.objects.all()
-    serializer_class = NotesSerializer  
-
-
-class NotesDetailView(generics.RetrieveUpdateAPIView):
-    queryset = Notes.objects.all()
-    serializer_class = NotesSerializer
-
-    def get_object(self):
-        obj = self.queryset.first()
-        if not obj:
-            obj = Notes.objects.create()
-        return obj
-
-
-
-from Perfumes.models import Product
-
-class Find_The_Characters_That_SPeak_To_You(
+class FragrancePageHeroViewSet(
+    StaffOnlyWriteMixin,
     generics.ListCreateAPIView
 ):
+
+    queryset = FragrancePageHero.objects.all()
+
+    serializer_class = FragrancePageHeroSerializer
+
+    pagination_class = None
+
+
+class FragrancePageHeroDetailView(
+    StaffOnlyWriteMixin,
+    SingletonObjectMixin,
+    generics.RetrieveUpdateAPIView
+):
+
+    queryset = FragrancePageHero.objects.all()
+
+    serializer_class = FragrancePageHeroSerializer
+
+
+# ==========================================
+# FIRST IMPRESSION
+# ==========================================
+
+class First_ImpressionViewSet(
+    StaffOnlyWriteMixin,
+    generics.ListCreateAPIView
+):
+
+    queryset = First_Impression.objects.all()
+
+    serializer_class = First_ImpressionSerializer
+
+    pagination_class = None
+
+
+class First_ImpressionDetailView(
+    StaffOnlyWriteMixin,
+    SingletonObjectMixin,
+    generics.RetrieveUpdateAPIView
+):
+
+    queryset = First_Impression.objects.all()
+
+    serializer_class = First_ImpressionSerializer
+
+
+# ==========================================
+# NOTES SECTION
+# ==========================================
+
+class NotesViewSet(
+    StaffOnlyWriteMixin,
+    generics.ListCreateAPIView
+):
+
+    queryset = Notes.objects.all()
+
+    serializer_class = NotesSerializer
+
+    pagination_class = None
+
+
+class NotesDetailView(
+    StaffOnlyWriteMixin,
+    SingletonObjectMixin,
+    generics.RetrieveUpdateAPIView
+):
+
+    queryset = Notes.objects.all()
+
+    serializer_class = NotesSerializer
+
+
+# ==========================================
+# FIND THE CHARACTERS THAT SPEAK TO YOU
+# ==========================================
+
+class Find_The_Characters_That_SPeak_To_You(
+    StaffOnlyWriteMixin,
+    generics.ListCreateAPIView
+):
+
     serializer_class = Find_The_Character_That_Speaks_For_YouSerializer
+
     queryset = Find_The_Character_That_Speaks_For_You.objects.select_related(
         'product_1',
         'product_2',
@@ -77,25 +151,26 @@ class Find_The_Characters_That_SPeak_To_You(
         'product_3__fragrance_families'
     )
 
-    
-
-   
-class Find_The_Characters_That_Speak_To_You(generics.RetrieveDestroyAPIView):
-     serializer_class = Find_The_Character_That_Speaks_For_YouSerializer
-     queryset = Find_The_Character_That_Speaks_For_You.objects.select_related(
-            'product_1',
-            'product_2',
-            'product_3'
-        ).prefetch_related(
-            'product_1__fragrance_families',
-            'product_2__fragrance_families',
-            'product_3__fragrance_families'
-        )
-    
-   
+    pagination_class = None
 
 
+class Find_The_Characters_That_Speak_To_You(
+    StaffOnlyWriteMixin,
+    SingletonObjectMixin,
+    generics.RetrieveUpdateAPIView
+):
 
+    serializer_class = Find_The_Character_That_Speaks_For_YouSerializer
+
+    queryset = Find_The_Character_That_Speaks_For_You.objects.select_related(
+        'product_1',
+        'product_2',
+        'product_3'
+    ).prefetch_related(
+        'product_1__fragrance_families',
+        'product_2__fragrance_families',
+        'product_3__fragrance_families'
+    )
 
 
 

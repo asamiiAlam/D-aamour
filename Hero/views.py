@@ -1,73 +1,151 @@
-from django.shortcuts import render
-from rest_framework import generics, generics, viewsets
 
-from .models import BrandStorySection, Hero,Footer,Our_Recommendations, Our_best_seller
-from .serializers import BrandStorySectionSerializer, HeroSerializer,FooterSerializer, Our_Best_Seller_Serializer, OurRecommendationsSerializer
+from rest_framework import generics
 from django.shortcuts import get_object_or_404
-# Create your views here.
-class HeroViewSet(generics.ListCreateAPIView):
+
+from Daamour.permissions import IsStaffOrReadOnly
+
+from .models import (
+    BrandStorySection,
+    Hero,
+    Footer,
+    Our_Recommendations,
+    Our_best_seller
+)
+
+from .serializers import (
+    BrandStorySectionSerializer,
+    HeroSerializer,
+    FooterSerializer,
+    Our_Best_Seller_Serializer,
+    OurRecommendationsSerializer
+)
+
+
+# Reusable permission
+class StaffOnlyWriteMixin:
+    permission_classes = [IsStaffOrReadOnly]
+
+
+# HERO
+class HeroViewSet(StaffOnlyWriteMixin, generics.ListCreateAPIView):
+    queryset = Hero.objects.all()
+    serializer_class = HeroSerializer
+    pagination_class = None
+
+
+class HeroDetailView(StaffOnlyWriteMixin, generics.RetrieveUpdateAPIView):
     queryset = Hero.objects.all()
     serializer_class = HeroSerializer
 
-
-class FooterViewSet(generics.ListCreateAPIView):
-    queryset = Footer.objects.all()
-    serializer_class = FooterSerializer
-
-class HeroDetailView(generics.RetrieveUpdateAPIView):
-    queryset = Hero.objects.all()
-    serializer_class = HeroSerializer
     def get_object(self):
-            obj=get_object_or_404(self.queryset, singleton=True)
-            return obj
+        obj = get_object_or_404(
+            self.get_queryset(),
+            singleton=True
+        )
 
-class FooterDetailView(generics.RetrieveUpdateAPIView):
-    queryset = Footer.objects.all()
-    serializer_class = FooterSerializer
-    def get_object(self):
-        obj=get_object_or_404(self.queryset, singleton=True)
+        self.check_object_permissions(self.request, obj)
         return obj
 
 
+# FOOTER
+class FooterViewSet(StaffOnlyWriteMixin, generics.ListCreateAPIView):
+    queryset = Footer.objects.all()
+    serializer_class = FooterSerializer
+    pagination_class = None
 
-class OurRecommendationsViewSet(generics.ListCreateAPIView):
+
+class FooterDetailView(StaffOnlyWriteMixin, generics.RetrieveUpdateAPIView):
+    queryset = Footer.objects.all()
+    serializer_class = FooterSerializer
+
+    def get_object(self):
+        obj = get_object_or_404(
+            self.get_queryset(),
+            singleton=True
+        )
+
+        self.check_object_permissions(self.request, obj)
+        return obj
+
+
+# OUR RECOMMENDATIONS
+class OurRecommendationsViewSet(
+    StaffOnlyWriteMixin,
+    generics.ListCreateAPIView
+):
     queryset = Our_Recommendations.objects.all()
     serializer_class = OurRecommendationsSerializer
+    pagination_class = None
 
 
-
-class OurRecommendationsDetailView(generics.RetrieveUpdateAPIView):
-    queryset = Our_Recommendations.objects.prefetch_related('products').all()
+class OurRecommendationsDetailView(
+    StaffOnlyWriteMixin,
+    generics.RetrieveUpdateAPIView
+):
+    queryset = Our_Recommendations.objects.prefetch_related(
+        'products'
+    )
     serializer_class = OurRecommendationsSerializer
+
     def get_object(self):
-            obj=get_object_or_404(self.queryset, singleton=True)
-            return obj
+        obj = get_object_or_404(
+            self.get_queryset(),
+            singleton=True
+        )
+
+        self.check_object_permissions(self.request, obj)
+        return obj
 
 
+# BRAND STORY
+class BrandStorySectionViewSet(
+    StaffOnlyWriteMixin,
+    generics.ListCreateAPIView
+):
+    queryset = BrandStorySection.objects.all()
+    serializer_class = BrandStorySectionSerializer
+    pagination_class = None
 
 
-class BrandStorySectionViewSet(generics.ListCreateAPIView):
+class BrandStorySectionDetailView(
+    StaffOnlyWriteMixin,
+    generics.RetrieveUpdateAPIView
+):
     queryset = BrandStorySection.objects.all()
     serializer_class = BrandStorySectionSerializer
 
-
-class BrandStorySectionDetailView(generics.RetrieveUpdateAPIView):
-    queryset = BrandStorySection.objects.all()
-    serializer_class = BrandStorySectionSerializer
     def get_object(self):
-            obj=get_object_or_404(self.queryset, singleton=True)
-            return obj
+        obj = get_object_or_404(
+            self.get_queryset(),
+            singleton=True
+        )
+
+        self.check_object_permissions(self.request, obj)
+        return obj
 
 
+# OUR BEST SELLER
+class Our_Best_SellerViewSet(
+    StaffOnlyWriteMixin,
+    generics.ListCreateAPIView
+):
+    queryset = Our_best_seller.objects.all()
+    serializer_class = Our_Best_Seller_Serializer
+    pagination_class = None
 
-class Our_Best_SellerViewSet(generics.ListCreateAPIView):
+
+class Our_Best_SellerDetailView(
+    StaffOnlyWriteMixin,
+    generics.RetrieveUpdateAPIView
+):
     queryset = Our_best_seller.objects.all()
     serializer_class = Our_Best_Seller_Serializer
 
-
-class Our_Best_SellerDetailView(generics.RetrieveUpdateAPIView):
-    queryset = Our_best_seller.objects.all()
-    serializer_class = Our_Best_Seller_Serializer
     def get_object(self):
-            obj=get_object_or_404(self.queryset, singleton=True)
-            return obj
+        obj = get_object_or_404(
+            self.get_queryset(),
+            singleton=True
+        )
+
+        self.check_object_permissions(self.request, obj)
+        return obj
