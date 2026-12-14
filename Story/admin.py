@@ -56,7 +56,7 @@ class StoryFeelingAdmin(SingletonAdmin):
 class StoryBoundariesAdmin(SingletonAdmin):
 
     list_display = (
-        'title1',
+        'title_1',
         'title_2',
         'title_3',
         'updated_at',

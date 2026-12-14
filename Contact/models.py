@@ -3,7 +3,7 @@ from django.db import models
 # Create your models here.
 
 from django.db import models
-from Hero.models import SingletonModel
+from Home.models import SingletonModel
 
 
 class ContactHero(SingletonModel):

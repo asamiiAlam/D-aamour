@@ -1,6 +1,7 @@
 from django.apps import AppConfig
 
-
-class HeroConfig(AppConfig):
+class HomeConfig(AppConfig):
     default_auto_field = 'django.db.models.BigAutoField'
-    name = 'Hero'
+    name = 'Home'
+    label = 'Hero'
+    verbose_name = 'Home'

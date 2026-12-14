@@ -45,3 +45,8 @@ class Product_Impression_SectionAdmin(admin.ModelAdmin):
     list_display = ('product', 'impression_title', 'impression_description', 'impression_button_text')
 
 admin.site.register(Product_Impression_Section, Product_Impression_SectionAdmin)
+
+
+class Product_PicturesAdmin(admin.ModelAdmin):
+    list_display = ('product', 'image')
+admin.site.register(Product_Pictures, Product_PicturesAdmin)

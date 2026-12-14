@@ -1,5 +1,5 @@
 
-from Hero.serializers import SingletonModelSerializer
+from Home.serializers import SingletonModelSerializer
 
 from .models import (
     StoryHero,

@@ -1,7 +1,7 @@
 from django.db import models
 
 # Create your models here.
-from Hero.models import SingletonModel
+from Home.models import SingletonModel
 
 
 
@@ -53,7 +53,7 @@ class StoryFeeling(SingletonModel):
 # Fragrance Without Boundaries Section
 class StoryBoundaries(SingletonModel):
 
-    title1 = models.CharField(max_length=255)
+    title_1 = models.CharField(max_length=255)
     description_1 = models.TextField()
     title_2= models.CharField(max_length=255)
     description_2 = models.TextField()
@@ -108,8 +108,8 @@ class A_World_Shaped_By_Scent(SingletonModel):
  
     description= models.TextField()
    
-    description_4=models.TextField(max_length=1000)
-    pic1= models.ImageField(
+
+    pic_1= models.ImageField(
         upload_to='story/world/'
     )
     pic_2= models.ImageField(

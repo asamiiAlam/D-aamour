@@ -1,6 +1,6 @@
 from django.contrib import admin
 from django.urls import include, path
-from . views import Find_Similar_Products,Get_Products_for_home,ProductImpression_SectionView,ProductImpression_SectionViewDetail,FragranceFamilyDetailView,DiscoverLayer_pic_ListView,DiscoverLayer_pic_DetailView ,ProductFragranceLayerDetailView, ProductPicturesListView, ProductViewSet,ProductFragranceLayerViewSet, FragranceFamilyViewSet, Get_Fragrance_family_Data,ProductDetailView,ProductPictureViewSet
+from . views import Ingredientviews,IngredientDetailView,Find_Similar_Products,Get_Products_for_home,ProductImpression_SectionView,ProductImpression_SectionViewDetail,FragranceFamilyDetailView,DiscoverLayer_pic_ListView,DiscoverLayer_pic_DetailView ,ProductFragranceLayerDetailView, ProductPicturesListView, ProductViewSet,ProductFragranceLayerViewSet, FragranceFamilyViewSet, Get_Fragrance_family_Data,ProductDetailView,ProductPictureViewSet
 urlpatterns = [
 path('fragrance_family/', FragranceFamilyViewSet.as_view(), name='fragrance_family'),
 path('fragrance_family/<int:pk>/', FragranceFamilyDetailView.as_view(), name='fragrance_family_detail'),
@@ -20,6 +20,10 @@ path('get_products_for_home/', Get_Products_for_home.as_view(), name='get_produc
 path('product_impression_section/', ProductImpression_SectionView.as_view(), name='product_impression_section'),
 path('product_impression_section_detail/<int:pk>/', ProductImpression_SectionViewDetail.as_view(), name='product_impression_section_detail'),
 
+
+#Ingredient urls
+path('ingredient/', Ingredientviews.as_view(), name='ingredient'),
+path('ingredient/<int:pk>/', IngredientDetailView.as_view(), name='ingredient_detail'),
 
 
 ]

@@ -112,9 +112,7 @@ class Our_best_seller(SingletonModel):
     )
 
 
-    Top_keywords= models.JSONField(default=list)
-    Heart_keywords= models.JSONField(default=list)
-    Base_keywords= models.JSONField(default=list)
+
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -127,23 +125,14 @@ class Discover_More_Section(SingletonModel):
 
     title1 = models.CharField(max_length=255)
     description1 = models.TextField()
-    title2 = models.CharField(max_length=255)
-    description2 = models.TextField()
-    image = models.ImageField(
-        upload_to='discover_more/'
+    product= models.ForeignKey(
+        'Perfumes.Product',
+        on_delete=models.PROTECT,
+        related_name='discover_more'
     )
-    small_img1 = models.ImageField(
-        upload_to='discover_more/small1/')
+    cta_title= models.CharField(max_length=255)
+    cta_link= models.URLField()
 
-
-    small_img2 = models.ImageField(
-        upload_to='discover_more/small2/')
-
-    small_img3 = models.ImageField(
-        upload_to='discover_more/small3/')
-
-
-    keywords1= models.JSONField(default=list)
 
 
     

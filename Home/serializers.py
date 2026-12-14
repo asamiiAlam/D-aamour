@@ -2,9 +2,9 @@ from django.db import IntegrityError, transaction
 from rest_framework import serializers
 
 from Perfumes.models import Product
-from Perfumes.serializers import ProductSerializer_forhome
+from Perfumes.serializers import ProductSerializer_for_best_seller, ProductSerializer_forhome
 
-from .models import Hero, Footer, Our_Recommendations,BrandStorySection,Our_best_seller
+from .models import Discover_More_Section, Hero, Footer, Our_Recommendations,BrandStorySection,Our_best_seller
 
 
 # Reusable Singleton Serializer
@@ -146,8 +146,8 @@ class Our_Best_Seller_Serializer(SingletonModelSerializer):
         queryset=Product.objects.all(),
         required=True
     )
-
-    product_details = ProductSerializer_forhome(
+    
+    product_details = ProductSerializer_for_best_seller(
         source='products',
         read_only=True
     )
@@ -162,6 +162,32 @@ class Our_Best_Seller_Serializer(SingletonModelSerializer):
             'created_at',
             'updated_at'
         ]
+
+        read_only_fields = [
+            'id',
+            'created_at',
+            'updated_at'
+        ]
+
+
+from Perfumes.serializers import ProductSerializer
+class DiscoverMoreSerializer(SingletonModelSerializer):
+
+    # Accept product ID when creating/editing
+    product = serializers.PrimaryKeyRelatedField(
+        queryset=Product.objects.all(),
+        write_only=True
+    )
+
+    # Return product details when retrieving
+    product_details = ProductSerializer(
+        source='product',
+        read_only=True
+    )
+
+    class Meta:
+        model = Discover_More_Section
+        exclude = ['singleton']
 
         read_only_fields = [
             'id',

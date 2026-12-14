@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from .models import Discover_Layer_pictures,Product, Product_Impression_Section,Product_Pictures,FragranceFamily,ProductFragranceLayer
+from .models import Ingredient,Discover_Layer_pictures,Product, Product_Impression_Section,Product_Pictures,FragranceFamily,ProductFragranceLayer
 from django.db import transaction
 
 
@@ -28,7 +28,20 @@ class ProductSerializer(serializers.ModelSerializer):
         write_only=True,
         required=False
     )
-
+    #ingredients
+    ingredients=serializers.PrimaryKeyRelatedField(
+        many=True,
+        queryset=Ingredient.objects.all(),
+        required=True,
+        allow_empty=False,
+        write_only=True
+       
+    )
+    ingredient_names = serializers.StringRelatedField(
+    source='ingredients',
+    many=True,
+    read_only=True
+     )
     # Display uploaded images in API response
     pictures = ProductPictureSerializer(
         many=True,
@@ -43,7 +56,11 @@ class ProductSerializer(serializers.ModelSerializer):
     # Accept fragrance family IDs
     fragrance_families = serializers.PrimaryKeyRelatedField(
         many=True,
-        queryset=FragranceFamily.objects.all()
+        queryset=FragranceFamily.objects.all(),
+        required=True,
+        allow_empty=False,
+        write_only=True
+       
     )
     
 
@@ -54,6 +71,7 @@ class ProductSerializer(serializers.ModelSerializer):
             'id',
             'name',
             'description',
+            'ingredient_names',
             'price',
             'slug',
             'size',
@@ -62,6 +80,7 @@ class ProductSerializer(serializers.ModelSerializer):
             'all_fragrance_families',
             'images',
             'pictures',
+            'ingredients',
             'signature_notes',
             'mood',
             'created_at',
@@ -77,7 +96,7 @@ class ProductSerializer(serializers.ModelSerializer):
         read_only_fields = [
             'id',
             'created_at',
-            'updated_at'
+            'updated_at',
             'slug'
         ]
 
@@ -120,7 +139,7 @@ class FragranceLayerSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = ProductFragranceLayer
-        fields = ['id', 'title','keyword','description','product','layer_type','small_pic','notes']
+        fields = ['id', 'title','description','product','layer_type','small_pic','product_ingredients']
 
 from rest_framework.relations import StringRelatedField
 class DiscoverLayer_pic_Serializer(serializers.ModelSerializer):
@@ -128,6 +147,9 @@ class DiscoverLayer_pic_Serializer(serializers.ModelSerializer):
     class Meta:
         model = Discover_Layer_pictures
         fields = ['id', 'product','image']
+
+
+
 
     
 
@@ -139,11 +161,47 @@ class FragranceFamilySerializer_forhome(serializers.ModelSerializer):
         fields = ['id', 'name' ,'title']
 
 #Product Serializer 2
-class ProductSerializer_forhome(serializers.ModelSerializer):
-    fragrance_families = FragranceFamilySerializer_forhome(many=True, read_only=True)
+class FragranceLayerSerializerfor_best_seller(serializers.ModelSerializer):
+    class Meta:
+        model = ProductFragranceLayer
+        fields = ['id', 'title','description','layer_type','product_ingredients']
+class ProductSerializer_for_best_seller(serializers.ModelSerializer):
+    fragrance_layers = FragranceLayerSerializerfor_best_seller(many=True, read_only=True)
+   
+    pics = serializers.SerializerMethodField() 
+
+    def get_pics(self, obj):
+        picture = obj.pictures.first()
+
+        if picture:
+            return ProductPictureSerializer(
+                picture,
+                context=self.context
+            ).data
+
+        return None
     class Meta:
         model = Product
-        fields = ['id', 'name',  'price', 'size', 'gender', 'fragrance_families', 'created_at', 'updated_at','best_selling', 'new_arrival']
+        fields = ['id', 'name',  'price', 'size', 'gender', 'pics', 'fragrance_layers', 'created_at', 'updated_at','best_selling', 'new_arrival']
+
+
+class ProductSerializer_forhome(serializers.ModelSerializer):
+    fragrance_families = FragranceFamilySerializer_forhome(many=True, read_only=True)
+    pics = serializers.SerializerMethodField()
+
+    def get_pics(self, obj):
+        picture = obj.pictures.first()
+
+        if picture:
+            return ProductPictureSerializer(
+                picture,
+                context=self.context
+            ).data
+
+        return None
+    class Meta:
+        model = Product
+        fields = ['id', 'name',  'price', 'size', 'gender', 'pics', 'fragrance_families', 'created_at', 'updated_at','best_selling', 'new_arrival']
 
 
 #product impression section serializer
@@ -155,3 +213,21 @@ class Product_Impression_Section_Serializer(serializers.ModelSerializer):
         fields = ['id', 'product', 'impression_title', 'impression_description', 'impression_keywords', 'impression_button_text', 'impression_pic']
 
 
+class IngredientSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = Ingredient
+
+        fields = [
+            'id',
+            'name',
+            'description',
+            'created_at',
+            'updated_at'
+        ]
+
+        read_only_fields = [
+            'id',
+            'created_at',
+            'updated_at'
+        ]

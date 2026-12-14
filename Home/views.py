@@ -9,7 +9,8 @@ from .models import (
     Hero,
     Footer,
     Our_Recommendations,
-    Our_best_seller
+    Our_best_seller,
+    Discover_More_Section
 )
 
 from .serializers import (
@@ -17,7 +18,8 @@ from .serializers import (
     HeroSerializer,
     FooterSerializer,
     Our_Best_Seller_Serializer,
-    OurRecommendationsSerializer
+    OurRecommendationsSerializer,
+    DiscoverMoreSerializer
 )
 
 
@@ -140,6 +142,33 @@ class Our_Best_SellerDetailView(
 ):
     queryset = Our_best_seller.objects.all()
     serializer_class = Our_Best_Seller_Serializer
+
+    def get_object(self):
+        obj = get_object_or_404(
+            self.get_queryset(),
+            singleton=True
+        )
+
+        self.check_object_permissions(self.request, obj)
+        return obj
+
+
+#discover more section
+class DiscoverMoreSectionViewSet(
+    StaffOnlyWriteMixin,
+    generics.ListCreateAPIView
+):
+    queryset = Discover_More_Section.objects.all()
+    serializer_class = DiscoverMoreSerializer
+    pagination_class = None
+
+
+class DiscoverMoreSectionDetailView(
+    StaffOnlyWriteMixin,
+    generics.RetrieveUpdateAPIView
+):
+    queryset = Discover_More_Section.objects.all()
+    serializer_class = DiscoverMoreSerializer
 
     def get_object(self):
         obj = get_object_or_404(

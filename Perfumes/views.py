@@ -1,8 +1,8 @@
 from Daamour.permissions import IsStaffOrReadOnly
 
 # Create your views here.
-from . models import Discover_Layer_pictures, FragranceFamily,Product,  Product_Impression_Section,Product_Pictures, ProductFragranceLayer
-from .serializers import DiscoverLayer_pic_Serializer, FragranceFamilySerializer,  FragranceLayerSerializer, Product_Impression_Section_Serializer, ProductPictureSerializer,ProductSerializer, ProductSerializer_forhome
+from . models import Discover_Layer_pictures, FragranceFamily, Ingredient,Product,  Product_Impression_Section,Product_Pictures, ProductFragranceLayer
+from .serializers import DiscoverLayer_pic_Serializer, FragranceFamilySerializer,  FragranceLayerSerializer, IngredientSerializer, Product_Impression_Section_Serializer, ProductPictureSerializer,ProductSerializer, ProductSerializer_forhome
 from rest_framework import generics, serializers
 from rest_framework.parsers import MultiPartParser, FormParser
 from rest_framework.views import APIView
@@ -169,5 +169,17 @@ class ProductImpression_SectionViewDetail(StaffOnlyWriteMixin,generics.RetrieveU
     serializer_class = Product_Impression_Section_Serializer
     parser_classes=[MultiPartParser, FormParser]
 
+
+
+#Ingredient Serializer
+class Ingredientviews( generics.ListCreateAPIView):
+    queryset = Ingredient.objects.all()
+    serializer_class = IngredientSerializer
+
+
+
+class IngredientDetailView( generics.RetrieveUpdateDestroyAPIView):
+    queryset = Ingredient.objects.all()
+    serializer_class = IngredientSerializer
 
 
