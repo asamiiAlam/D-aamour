@@ -52,6 +52,7 @@ INSTALLED_APPS = [
     'django_filters',
     'solo',
     'Perfumes',
+    'Bionuvita',
     'Fragrances',
     'rest_framework_simplejwt.token_blacklist',
     'Story',

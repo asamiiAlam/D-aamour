@@ -1,6 +1,6 @@
 from Daamour.permissions import IsStaffOrReadOnly
 from django_filters.rest_framework import DjangoFilterBackend
-from rest_framework.filters import OrderingFilter
+from rest_framework.filters import OrderingFilter,SearchFilter
 
 # Create your views here.
 from .models import (
@@ -41,6 +41,10 @@ class StaffOnlyWriteMixin:
 class FragranceFamilyViewSet(StaffOnlyWriteMixin, generics.ListCreateAPIView):
     queryset = FragranceFamily.objects.all()
     serializer_class = FragranceFamilySerializer
+    filter_backends = [DjangoFilterBackend,  SearchFilter]
+    filterset_fields = ["name", "description"]
+    search_fields = ["name", "description"]
+    
 
 
 class FragranceFamilyDetailView(
@@ -57,9 +61,10 @@ class ProductViewSet(StaffOnlyWriteMixin, generics.ListCreateAPIView):
     serializer_class = ProductSerializer
     pagination_class = StandardPagination
     parser_classes = [MultiPartParser, FormParser]
-    filter_backends = [DjangoFilterBackend, OrderingFilter]
+    filter_backends = [DjangoFilterBackend, OrderingFilter, SearchFilter]
     filterset_fields = ["fragrance_families", "gender", "best_selling", "new_arrival"]
     ordering_fields = ["price", "created_at"]
+    search_fields = ["name", "description", "fragrance_families__name"]
 
     ordering = ["-best_selling", "-new_arrival", "-created_at"]
 
