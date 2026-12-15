@@ -2,7 +2,7 @@ from django.contrib import admin
 from django.urls import include, path
 from . views import DiscoverMoreSectionDetailView, DiscoverMoreSectionViewSet,FooterDetailView,BrandStorySectionViewSet,Our_Best_SellerViewSet,Our_Best_SellerDetailView,BrandStorySectionDetailView, OurRecommendationsViewSet,OurRecommendationsDetailView,HeroDetailView, HeroViewSet,FooterViewSet
 urlpatterns = [
-    path('hero-page-data/', HeroViewSet.as_view(), name='hero_page_data'),
+    path(' ', HeroViewSet.as_view(), name='hero_page_data'),
     path('footer/', FooterViewSet.as_view(), name='footer'),
     path('hero-page-data/edit/', HeroDetailView.as_view(), name='hero_detail'),
     path('footer/edit/', FooterDetailView.as_view(), name='footer_detail'),

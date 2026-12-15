@@ -1,45 +1,79 @@
 from Daamour.permissions import IsStaffOrReadOnly
+from django_filters.rest_framework import DjangoFilterBackend
+from rest_framework.filters import OrderingFilter
 
 # Create your views here.
-from . models import Discover_Layer_pictures, FragranceFamily, Ingredient,Product,  Product_Impression_Section,Product_Pictures, ProductFragranceLayer
-from .serializers import DiscoverLayer_pic_Serializer, FragranceFamilySerializer,  FragranceLayerSerializer, IngredientSerializer, Product_Impression_Section_Serializer, ProductPictureSerializer,ProductSerializer, ProductSerializer_forhome
+from .models import (
+    Discover_Layer_pictures,
+    FragranceFamily,
+    Ingredient,
+    Product,
+    Product_Impression_Section,
+    Product_Pictures,
+    ProductFragranceLayer,
+)
+from .serializers import (
+    DiscoverLayer_pic_Serializer,
+    FragranceFamilySerializer,
+    FragranceLayerSerializer,
+    IngredientSerializer,
+    Product_Impression_Section_Serializer,
+    ProductPictureSerializer,
+    ProductSerializer,
+    ProductSerializer_forhome,
+)
 from rest_framework import generics, serializers
 from rest_framework.parsers import MultiPartParser, FormParser
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from django.shortcuts import get_object_or_404
+from rest_framework.pagination import PageNumberPagination
+
+
+class StandardPagination(PageNumberPagination):
+    page_size = 20
+
 
 class StaffOnlyWriteMixin:
     permission_classes = [IsStaffOrReadOnly]
+
+
 class FragranceFamilyViewSet(StaffOnlyWriteMixin, generics.ListCreateAPIView):
     queryset = FragranceFamily.objects.all()
     serializer_class = FragranceFamilySerializer
 
 
-
-class FragranceFamilyDetailView(StaffOnlyWriteMixin, generics.RetrieveUpdateDestroyAPIView):
+class FragranceFamilyDetailView(
+    StaffOnlyWriteMixin, generics.RetrieveUpdateDestroyAPIView
+):
     queryset = FragranceFamily.objects.all()
     serializer_class = FragranceFamilySerializer
 
 
-
-
 class ProductViewSet(StaffOnlyWriteMixin, generics.ListCreateAPIView):
-    queryset = Product.objects.prefetch_related('fragrance_families', 'pictures').order_by('id')
+    queryset = Product.objects.prefetch_related(
+        "fragrance_families", "pictures"
+    ).order_by("id")
     serializer_class = ProductSerializer
-    parser_classes=[MultiPartParser, FormParser]
+    pagination_class = StandardPagination
+    parser_classes = [MultiPartParser, FormParser]
+    filter_backends = [DjangoFilterBackend, OrderingFilter]
+    filterset_fields = ["fragrance_families", "gender", "best_selling", "new_arrival"]
+    ordering_fields = ["price", "created_at"]
+
+    ordering = ["-best_selling", "-new_arrival", "-created_at"]
 
 
 class ProductDetailView(StaffOnlyWriteMixin, generics.RetrieveUpdateDestroyAPIView):
-    queryset = Product.objects.prefetch_related('fragrance_families', 'pictures').all()
+    queryset = Product.objects.prefetch_related("fragrance_families", "pictures").all()
     serializer_class = ProductSerializer
-
 
 
 class ProductPictureViewSet(StaffOnlyWriteMixin, generics.RetrieveUpdateDestroyAPIView):
     queryset = Product_Pictures.objects.all()
     serializer_class = ProductPictureSerializer
-    parser_classes=[MultiPartParser, FormParser]
+    parser_classes = [MultiPartParser, FormParser]
+
     def perform_destroy(self, instance):
 
         picture_count = Product_Pictures.objects.filter(
@@ -47,81 +81,88 @@ class ProductPictureViewSet(StaffOnlyWriteMixin, generics.RetrieveUpdateDestroyA
         ).count()
 
         if picture_count <= 1:
-            raise serializers.ValidationError({
-                "image": "A product must have at least one picture."
-            })
+            raise serializers.ValidationError(
+                {"image": "A product must have at least one picture."}
+            )
 
         instance.delete()
 
-#all images of a product
+
+# all images of a product
 class ProductPicturesListView(StaffOnlyWriteMixin, generics.ListAPIView):
     serializer_class = ProductPictureSerializer
 
     def get_queryset(self):
-        product_id = self.kwargs['pk']
+        product_id = self.kwargs["pk"]
         return Product_Pictures.objects.filter(product_id=product_id)
-
 
 
 class Find_Similar_Products(StaffOnlyWriteMixin, generics.ListAPIView):
     serializer_class = ProductSerializer
 
     def get_queryset(self):
-        product_id = self.kwargs['pk']
+        product_id = self.kwargs["pk"]
         product = get_object_or_404(Product, id=product_id)
         fragrance_families = product.fragrance_families.all()
-        price=product.price
-        return Product.objects.filter(fragrance_families__in=fragrance_families, price__lte=price).exclude(id=product_id).prefetch_related('fragrance_families', 'pictures').distinct()[:3]
+        price = product.price
+        return (
+            Product.objects.filter(
+                fragrance_families__in=fragrance_families, price__lte=price
+            )
+            .exclude(id=product_id)
+            .prefetch_related("fragrance_families", "pictures")
+            .distinct()[:3]
+        )
 
 
-
-
-#Get Fragrance Layers of a product
+# Get Fragrance Layers of a product
 class ProductFragranceLayerViewSet(StaffOnlyWriteMixin, generics.ListCreateAPIView):
     serializer_class = FragranceLayerSerializer
-    parser_classes=[MultiPartParser, FormParser]
+    parser_classes = [MultiPartParser, FormParser]
 
     def get_queryset(self):
-        product_id = self.kwargs['pk']
-        return ProductFragranceLayer.objects.filter(product_id=product_id)  
+        product_id = self.kwargs["pk"]
+        return ProductFragranceLayer.objects.filter(product_id=product_id)
 
     def perform_create(self, serializer):
-        product_id = self.kwargs['pk']
+        product_id = self.kwargs["pk"]
         product = get_object_or_404(Product, pk=product_id)
         serializer.save(product=product)
 
 
-
-
-class ProductFragranceLayerDetailView(StaffOnlyWriteMixin, generics.RetrieveUpdateDestroyAPIView):
+class ProductFragranceLayerDetailView(
+    StaffOnlyWriteMixin, generics.RetrieveUpdateDestroyAPIView
+):
     queryset = ProductFragranceLayer.objects.all()
     serializer_class = FragranceLayerSerializer
-    parser_classes=[MultiPartParser, FormParser]
-
-
+    parser_classes = [MultiPartParser, FormParser]
 
 
 class DiscoverLayer_pic_ListView(StaffOnlyWriteMixin, generics.ListCreateAPIView):
     serializer_class = DiscoverLayer_pic_Serializer
 
     def get_queryset(self):
-        product_id = self.kwargs['pk']
+        product_id = self.kwargs["pk"]
         return Discover_Layer_pictures.objects.filter(product_id=product_id)
+
     def perform_create(self, serializer):
-        product_id = self.kwargs['pk']
+        product_id = self.kwargs["pk"]
         product = get_object_or_404(Product, pk=product_id)
         if Discover_Layer_pictures.objects.filter(product=product).exists():
-            raise serializers.ValidationError("Only one Discover Layer picture is allowed per product.")
+            raise serializers.ValidationError(
+                "Only one Discover Layer picture is allowed per product."
+            )
         serializer.save(product=product)
 
-class DiscoverLayer_pic_DetailView(StaffOnlyWriteMixin, generics.RetrieveUpdateDestroyAPIView):
+
+class DiscoverLayer_pic_DetailView(
+    StaffOnlyWriteMixin, generics.RetrieveUpdateDestroyAPIView
+):
     queryset = Discover_Layer_pictures.objects.all()
     serializer_class = DiscoverLayer_pic_Serializer
-    parser_classes=[MultiPartParser, FormParser]
-    lookup_field = 'product_id'
-    lookup_url_kwarg = 'pk'
-
-
+    parser_classes = [MultiPartParser, FormParser]
+    lookup_field = "product_id"
+    lookup_url_kwarg = "pk"
 
 
 class Get_Fragrance_family_Data(StaffOnlyWriteMixin, APIView):
@@ -132,54 +173,52 @@ class Get_Fragrance_family_Data(StaffOnlyWriteMixin, APIView):
 
         fragrance_families = product.fragrance_families.all()
 
-       
+        serializer = FragranceFamilySerializer(fragrance_families, many=True)
 
-        serializer = FragranceFamilySerializer(
-            fragrance_families,
-            many=True
+        return Response(
+            {
+                "product_id": product.id,
+                "product_name": product.name,
+                "fragrance_families": serializer.data,
+            }
         )
 
-        return Response({
-            "product_id": product.id,
-            "product_name": product.name,
-            "fragrance_families": serializer.data
-        })
 
-
-#Get_products_for_home
+# Get_products_for_home
 class Get_Products_for_home(StaffOnlyWriteMixin, generics.ListAPIView):
 
     serializer_class = ProductSerializer_forhome
 
     queryset = Product.objects.prefetch_related(
-        'pictures',
-        'fragrance_families'
-    ).order_by('id')
+        "pictures", "fragrance_families"
+    ).order_by("id")
+    filterset_fields = ["fragrance_families", "gender", "best_selling", "new_arrival"]
+    ordering_fields = ["price", "created_at"]
+
+    ordering = ["-best_selling", "-new_arrival", "-created_at"]
 
 
-
-
-#product_impression_picture
-class ProductImpression_SectionView(StaffOnlyWriteMixin,generics.ListCreateAPIView):
+# product_impression_picture
+class ProductImpression_SectionView(StaffOnlyWriteMixin, generics.ListCreateAPIView):
     queryset = Product_Impression_Section.objects.all()
     serializer_class = Product_Impression_Section_Serializer
-    parser_classes=[MultiPartParser, FormParser]
-class ProductImpression_SectionViewDetail(StaffOnlyWriteMixin,generics.RetrieveUpdateDestroyAPIView):
+    parser_classes = [MultiPartParser, FormParser]
+
+
+class ProductImpression_SectionViewDetail(
+    StaffOnlyWriteMixin, generics.RetrieveUpdateDestroyAPIView
+):
     queryset = Product_Impression_Section.objects.all()
     serializer_class = Product_Impression_Section_Serializer
-    parser_classes=[MultiPartParser, FormParser]
+    parser_classes = [MultiPartParser, FormParser]
 
 
-
-#Ingredient Serializer
-class Ingredientviews( generics.ListCreateAPIView):
+# Ingredient Serializer
+class Ingredientviews(generics.ListCreateAPIView):
     queryset = Ingredient.objects.all()
     serializer_class = IngredientSerializer
 
 
-
-class IngredientDetailView( generics.RetrieveUpdateDestroyAPIView):
+class IngredientDetailView(generics.RetrieveUpdateDestroyAPIView):
     queryset = Ingredient.objects.all()
     serializer_class = IngredientSerializer
-
-
