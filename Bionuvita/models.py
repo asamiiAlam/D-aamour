@@ -4,7 +4,7 @@ from django.db import models
 
 from django.db import models
 from django.utils.text import slugify
-
+from Fragrances.models import SingletonModel
 
 class BinouvitaCategory(models.Model):
 
@@ -65,12 +65,36 @@ class BinouvitaProductImages(models.Model):
 
     def __str__(self):
         return f"Image for {self.product.name}"
+class BinouvitaCertification(models.Model):
+
+    name = models.CharField(
+        max_length=150,
+        unique=True
+    )
+
+    description = models.TextField(
+        blank=True,
+        null=True
+    )
+
+    image = models.ImageField(
+        upload_to='binouvita/certifications/',
+        blank=True,
+        null=True
+    )
+
+    def __str__(self):
+        return self.name
+
+
+
 class BinouvitaProduct(models.Model):
 
     name = models.CharField(
         max_length=255
     )
-
+    benefits=models.JSONField(blank=True, null=True)
+    how_to_use=models.JSONField(blank=True, null=True)
     slug = models.SlugField(
         max_length=255,
         unique=True,
@@ -81,7 +105,11 @@ class BinouvitaProduct(models.Model):
         blank=True,
         null=True
     )
-
+    certificates=models.ManyToManyField(
+        BinouvitaCertification,
+        related_name='products',
+        blank=True
+    )
     category = models.ForeignKey(
         BinouvitaCategory,
         on_delete=models.PROTECT,
@@ -132,33 +160,27 @@ class BinouvitaProduct(models.Model):
 
     class Meta:
         ordering = ['-created_at']
+#product highlights
+class ProductHighlight(models.Model):
+    product = models.ForeignKey(
+        BinouvitaProduct,
+        on_delete=models.CASCADE,
+        related_name='highlights'
+    )
 
+    icon = models.ImageField(
+        upload_to='product_highlights/'
+    )
 
+    title = models.CharField(max_length=150)
+
+    def __str__(self):
+        return self.title
 
 
 
 #Certifications
 
-class BinouvitaCertification(models.Model):
-
-    name = models.CharField(
-        max_length=150,
-        unique=True
-    )
-
-    description = models.TextField(
-        blank=True,
-        null=True
-    )
-
-    image = models.ImageField(
-        upload_to='binouvita/certifications/',
-        blank=True,
-        null=True
-    )
-
-    def __str__(self):
-        return self.name
 
 
 #ways to enjoy
@@ -265,3 +287,138 @@ class RepresentativeOfProduct(models.Model):
     image=models.ImageField(upload_to='binouvita/representatives/')
 
     
+#class home page section for binouvita
+class Hero(SingletonModel):
+    title=models.CharField(max_length=255)
+    product_1=models.ForeignKey(
+        BinouvitaProduct,
+        on_delete=models.CASCADE,
+        related_name='hero_product_1'
+    )
+    product_2=models.ForeignKey(
+        BinouvitaProduct,
+        on_delete=models.CASCADE,
+        related_name='hero_product_2'
+    )
+    product_3=models.ForeignKey(
+        BinouvitaProduct,
+        on_delete=models.CASCADE,
+        related_name='hero_product_3'
+    )
+
+    banner_image=models.ImageField(upload_to='binouvita/hero/')
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    def __str__(self):
+        return "Binouvita Hero"
+
+
+
+#Footer
+class BionuvitaFooter(SingletonModel):
+
+    # Contact
+    email_1 = models.EmailField()
+    email_2 = models.EmailField(blank=True, null=True)
+    address = models.TextField()
+
+    # Support
+    support_links = models.JSONField(
+        default=list,
+        blank=True
+    )
+
+    # Legal
+    legal_links = models.JSONField(
+        default=list,
+        blank=True
+    )
+
+    # Center Brand Section
+    logo = models.ImageField(
+        upload_to='bionuvita/footer/'
+    )
+
+    description = models.TextField()
+
+  
+    # Social Media
+    fb_link = models.URLField(blank=True, null=True)
+    insta_link = models.URLField(blank=True, null=True)
+    tiktok_link = models.URLField(blank=True, null=True)
+    youtube_link = models.URLField(blank=True, null=True)
+
+    # Copyright
+    copyright_text = models.CharField(max_length=255)
+
+    # Timestamps
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta(SingletonModel.Meta):
+        verbose_name = "Bionuvita Footer"
+        verbose_name_plural = "Bionuvita Footer"
+
+    def __str__(self):
+        return "Bionuvita Footer"
+
+
+#Contact Us Section
+from django.db import models
+from Home.models import SingletonModel
+
+
+class BionuvitaContactInfo(SingletonModel):
+
+    # Section Content
+    title = models.CharField(max_length=255)
+    description = models.TextField()
+
+    # Location
+    address = models.TextField()
+
+    # Email
+    email_1 = models.EmailField()
+    email_2 = models.EmailField(
+        blank=True,
+        null=True
+    )
+
+    # Social Media
+    social_media_title = models.CharField(
+        max_length=255,
+        default="Follow our social media"
+    )
+
+    fb_link = models.URLField(blank=True, null=True)
+    insta_link = models.URLField(blank=True, null=True)
+    tiktok_link = models.URLField(blank=True, null=True)
+    youtube_link = models.URLField(blank=True, null=True)
+
+    # Timestamps
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta(SingletonModel.Meta):
+        verbose_name = "Bionuvita Contact Information"
+        verbose_name_plural = "Bionuvita Contact Information"
+
+    def __str__(self):
+        return self.title
+
+
+#form 
+class BinouvitaContactFormSubmission(models.Model):
+
+    first_name = models.CharField(max_length=255)
+    last_name = models.CharField(max_length=255)
+    email = models.EmailField()
+    phone = models.CharField()
+    subject = models.CharField(max_length=255)
+    message = models.TextField()
+  
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"Contact Form Submission from {self.full_name}"

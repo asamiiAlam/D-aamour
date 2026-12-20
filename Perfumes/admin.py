@@ -10,13 +10,34 @@ from .models import (
     ProductFragranceLayer,
     Product_Impression_Section,
     Discover_Layer_pictures,
+    Product_Pictures
 )
 
 
 # ========================================
 # INGREDIENT ADMIN
 # ========================================
+@admin.register(Product_Pictures)
+class ProductPicturesAdmin(admin.ModelAdmin):
+    list_display = ["id", "product", "image_preview"]
 
+    search_fields = ["product__name"]
+
+    list_select_related = ["product"]
+
+    readonly_fields = ["image_preview"]
+
+    @admin.display(description="Picture")
+    def image_preview(self, obj):
+
+        if obj.image:
+            return format_html(
+                '<img src="{}" width="100" '
+                'style="border-radius: 5px;" />',
+                obj.image.url
+            )
+
+        return "No image"
 @admin.register(Ingredient)
 class IngredientAdmin(admin.ModelAdmin):
 

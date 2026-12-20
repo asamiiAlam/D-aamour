@@ -70,7 +70,8 @@ class Our_Recommendations(SingletonModel):
 
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
-
+    class Meta:
+        verbose_name_plural = "Our Recommendations"
     def __str__(self):
         return "Our Recommendations"
 
@@ -115,7 +116,8 @@ class Our_best_seller(SingletonModel):
 
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
-
+    class Meta:
+        verbose_name_plural = "Our Best Sellers"
     def __str__(self):
         return "Our Best Sellers"
 
@@ -136,6 +138,7 @@ class Discover_More_Section(SingletonModel):
 
 
     
-
+    class Meta:
+        verbose_name_plural = "Discover More Section"
     def __str__(self):
         return self.title

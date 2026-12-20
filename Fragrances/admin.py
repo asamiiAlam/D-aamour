@@ -1,7 +1,7 @@
 from django.contrib import admin
 from django.utils.html import format_html
 
-from .models import FragrancePageHero,Every_Scent_Begins_With_A_Feeling
+from .models import Notes,First_Impression,Find_The_Character_That_Speaks_For_You,FragrancePageHero,Every_Scent_Begins_With_A_Feeling
 
 
 class SingletonAdmin(admin.ModelAdmin):
@@ -13,8 +13,39 @@ class SingletonAdmin(admin.ModelAdmin):
 
     def has_delete_permission(self, request, obj=None):
         return False
-
-
+@admin.register(Notes)
+class NotesAdmin(SingletonAdmin):
+    list_display = (
+        "id",
+        "title",
+        "created_at",
+        "updated_at",
+    )
+    list_display_links = ("id", "title")
+    search_fields = ("title",)
+    readonly_fields = ("created_at", "updated_at")
+@admin.register(First_Impression)
+class First_ImpressionAdmin(SingletonAdmin):
+    list_display = (
+        "id",
+        "title",
+        "created_at",
+        "updated_at",
+    )
+    list_display_links = ("id", "title")
+    search_fields = ("title",)
+    readonly_fields = ("created_at", "updated_at")
+@admin.register(Find_The_Character_That_Speaks_For_You)
+class Find_The_Character_That_Speaks_For_YouAdmin(SingletonAdmin):
+    list_display = (
+        "id",
+        "title",
+        "created_at",
+        "updated_at",
+    )
+    list_display_links = ("id", "title")
+    search_fields = ("title",)
+    readonly_fields = ("created_at", "updated_at")
 @admin.register(FragrancePageHero)
 class FragrancePageHeroAdmin(SingletonAdmin):
     list_display = (

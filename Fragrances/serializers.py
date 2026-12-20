@@ -100,7 +100,8 @@ class NotesSerializer(serializers.ModelSerializer):
             'fragrance_family_ids',
             'image',
             'created_at',
-            'updated_at'
+            'updated_at',
+            'image_title'
         ]
 
         read_only_fields = [

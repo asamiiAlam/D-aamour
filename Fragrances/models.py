@@ -55,7 +55,8 @@ class First_Impression(SingletonModel):
     what_stays=models.TextField()
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
-
+    class Meta:
+        verbose_name_plural = "First Impression Section"
     def __str__(self):
         return self.title
 
@@ -69,11 +70,12 @@ class Notes(SingletonModel):
         related_name='fragrance_notes',
         blank=True
     )
-
+    image_title= models.CharField(max_length=255)
     image = models.ImageField(upload_to='fragrance_page/notes/')
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
-
+    class Meta:
+        verbose_name_plural = "Notes"
     def __str__(self):
         return self.title
 
@@ -113,7 +115,8 @@ class Find_The_Character_That_Speaks_For_You(SingletonModel):
     )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
-
+    class Meta:
+        verbose_name_plural = "Find The Character That Speaks For You"
     def __str__(self):
         return self.title
 
@@ -129,7 +132,8 @@ class Every_Scent_Begins_With_A_Feeling(SingletonModel):
     )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
-
+    class Meta:
+        verbose_name_plural = "Every Scent Begins With A Feeling"
     def __str__(self):
         return self.title
 

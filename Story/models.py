@@ -99,6 +99,8 @@ class From_An_IDea_To_A_Expression(SingletonModel):
     small_pic_2= models.ImageField(
         upload_to='story/expression/'
     )
+    class Meta:
+        verbose_name_plural = "From An Idea To An Expression"
 
 
 class A_World_Shaped_By_Scent(SingletonModel):
@@ -118,3 +120,5 @@ class A_World_Shaped_By_Scent(SingletonModel):
     pic_3= models.ImageField(
         upload_to='story/world/'
     )
+    class Meta:
+        verbose_name_plural = "A World Shaped By Scent"

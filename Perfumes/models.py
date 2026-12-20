@@ -50,7 +50,9 @@ def get_image_upload_pathof_all_products(instance, filename):
 class Product_Pictures(models.Model):
     product = models.ForeignKey('Product', on_delete=models.CASCADE, related_name='pictures')
     image = models.ImageField(upload_to=get_image_upload_pathof_all_products)
-
+    class Meta:
+        verbose_name = "Product Picture"
+        verbose_name_plural = "Product Pictures"
     def __str__(self):
         return f"Picture for {self.product.name}"
 def get_image_upload_path_of_impressions(instance, filename):
@@ -132,7 +134,9 @@ class Product_Impression_Section(models.Model):
     fragrance_layers_count= models.IntegerField()
     impression_button_text= models.CharField(max_length=255)
     impression_pic= models.ImageField(upload_to=get_image_upload_path_of_impressions)
-    
+    class Meta:
+        verbose_name = "Product Impression Section"
+        verbose_name_plural = "Product Impression Sections"
       
     def __str__(self):
         return f"Impression Picture for {self.product.name}"

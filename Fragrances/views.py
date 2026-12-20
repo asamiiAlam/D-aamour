@@ -185,10 +185,11 @@ class Every_Scent_Begins_With_A_FeelingViewSet(
     StaffOnlyWriteMixin,
     generics.ListCreateAPIView
 ):
-
+   
     serializer_class = Every_Scent_Begins_With_A_FeelingSerializer
 
     queryset = Every_Scent_Begins_With_A_Feeling.objects.all()
+    filterset_fields = ["products__mood"]
     pagination_class = None
 
 class Every_Scent_Begins_With_A_FeelingDetailView(
@@ -196,6 +197,8 @@ class Every_Scent_Begins_With_A_FeelingDetailView(
     SingletonObjectMixin,
     generics.RetrieveUpdateAPIView
 ):
+    
+    
 
     serializer_class = Every_Scent_Begins_With_A_FeelingSerializer
 
