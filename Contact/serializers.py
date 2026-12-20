@@ -25,7 +25,8 @@ class LetsTalkSerializerforDashboard(serializers.ModelSerializer):
             'full_name',
             'email',
             'subject',
-            'message'
+            'message',
+            'phone'
         ]
 
 # CONTACT HERO

@@ -1,7 +1,7 @@
 from django.contrib import admin
 from django.utils.html import format_html
 
-from .models import FragrancePageHero
+from .models import FragrancePageHero,Every_Scent_Begins_With_A_Feeling
 
 
 class SingletonAdmin(admin.ModelAdmin):
@@ -39,3 +39,17 @@ class FragrancePageHeroAdmin(SingletonAdmin):
             'border-radius:6px;" />',
             obj.background_image.url,
         )
+
+
+
+@admin.register(Every_Scent_Begins_With_A_Feeling)
+class Every_Scent_Begins_With_A_FeelingAdmin(SingletonAdmin):
+    list_display = (
+        "id",
+        "title",
+        "created_at",
+        "updated_at",
+    )
+    list_display_links = ("id", "title")
+    search_fields = ("title",)
+    readonly_fields = ("created_at", "updated_at")

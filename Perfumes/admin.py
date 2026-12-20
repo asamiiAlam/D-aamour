@@ -34,9 +34,9 @@ class IngredientAdmin(admin.ModelAdmin):
 @admin.register(FragranceFamily)
 class FragranceFamilyAdmin(admin.ModelAdmin):
 
-    list_display = ["id", "name", "title", "image_preview"]
+    list_display = ["id", "name",  "image_preview"]
 
-    search_fields = ["name", "title", "description"]
+    search_fields = ["name",  "description"]
 
     ordering = ["name"]
 
@@ -288,6 +288,7 @@ class ProductFragranceLayerAdmin(admin.ModelAdmin):
     search_fields = [
         "product__name",
         "title",
+        "keywords",
         "description",
     ]
 

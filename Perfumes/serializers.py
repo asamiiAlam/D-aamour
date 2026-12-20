@@ -4,9 +4,11 @@ from django.db import transaction
 
 
 class FragranceFamilySerializer(serializers.ModelSerializer):
+    keywords = serializers.ListField(child=serializers.CharField(), required=False)
+
     class Meta:
         model = FragranceFamily
-        fields = ['id', 'name', 'description', 'picture', 'title']
+        fields = ['id', 'name', 'description', 'picture', 'keywords']
 class ProductPictureSerializer(serializers.ModelSerializer):
 
     class Meta:
@@ -34,7 +36,7 @@ class ProductSerializer(serializers.ModelSerializer):
         queryset=Ingredient.objects.all(),
         required=True,
         allow_empty=False,
-        write_only=True
+     
        
     )
     ingredient_names = serializers.StringRelatedField(
@@ -158,7 +160,7 @@ class DiscoverLayer_pic_Serializer(serializers.ModelSerializer):
 class FragranceFamilySerializer_forhome(serializers.ModelSerializer):
     class Meta:
         model = FragranceFamily
-        fields = ['id', 'name' ,'title']
+        fields = ['id', 'name']
 
 #Product Serializer 2
 class FragranceLayerSerializerfor_best_seller(serializers.ModelSerializer):
@@ -186,7 +188,8 @@ class ProductSerializer_for_best_seller(serializers.ModelSerializer):
 
 
 class ProductSerializer_forhome(serializers.ModelSerializer):
-    fragrance_families = FragranceFamilySerializer_forhome(many=True, read_only=True)
+    ingredients=serializers.StringRelatedField(many=True, read_only=True)
+ 
     pics = serializers.SerializerMethodField()
 
     def get_pics(self, obj):
@@ -201,7 +204,7 @@ class ProductSerializer_forhome(serializers.ModelSerializer):
         return None
     class Meta:
         model = Product
-        fields = ['id', 'name',  'price', 'size', 'gender', 'pics', 'fragrance_families', 'created_at', 'updated_at','best_selling', 'new_arrival']
+        fields = ['id', 'name',  'price', 'size', 'gender', 'pics', 'ingredients', 'created_at', 'updated_at','best_selling', 'new_arrival']
 
 
 #product impression section serializer

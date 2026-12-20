@@ -1,5 +1,6 @@
 from rest_framework import serializers
-
+from Perfumes.models import Product, FragranceFamily
+from Perfumes.serializers import FragranceFamilySerializer
 from .models import Every_Scent_Begins_With_A_Feeling, Find_The_Character_That_Speaks_For_You, FragrancePageHero,First_Impression, Notes
 
 from django.db import transaction
@@ -76,12 +77,27 @@ class First_ImpressionSerializer(serializers.ModelSerializer):
 
 class NotesSerializer(serializers.ModelSerializer):
 
+    fragrance_families = FragranceFamilySerializer(
+        many=True,
+        read_only=True
+    )
+
+    fragrance_family_ids = serializers.PrimaryKeyRelatedField(
+        queryset=FragranceFamily.objects.all(),
+        many=True,
+        write_only=True,
+        source='fragrance_families',
+        required=False
+    )
+
     class Meta:
         model = Notes
         fields = [
             'id',
             'title',
             'description',
+            'fragrance_families',
+            'fragrance_family_ids',
             'image',
             'created_at',
             'updated_at'
@@ -135,6 +151,7 @@ class Every_Scent_Begins_With_A_FeelingSerializer(serializers.ModelSerializer):
 
 
 #find the characters that speak for you
+
 class Product_serializer_for_find_the_character_that_speaks_for_you(serializers.ModelSerializer):
     fragrance_families = FragranceFamilySerializer(many=True, read_only=True)
     class Meta:
@@ -170,5 +187,35 @@ class Find_The_Character_That_Speaks_For_YouSerializer(serializers.ModelSerializ
                 'updated_at'
             ]
 
+class product_serializer_for_Every_Scent_Begins_With_A_FeelingSerializer(serializers.ModelSerializer):
+  
+    class Meta:
+        model = Product
+        fields = [
+            'id',
+            'name',
+            'price',
+            'mood',
+            'description',
+            'signature_notes',
+            
 
+        ]
 
+        read_only_fields = [
+            'id',
+            'created_at',
+            'updated_at'
+        ]
+class Every_Scent_Begins_With_A_FeelingSerializer(serializers.ModelSerializer):
+        products_details = product_serializer_for_Every_Scent_Begins_With_A_FeelingSerializer(many=True, read_only=True, source='products')
+        class Meta:
+    
+            model = Every_Scent_Begins_With_A_Feeling
+            exclude=['singleton']
+
+            read_only_fields = [
+                'id',
+                'created_at',
+                'updated_at'
+            ]

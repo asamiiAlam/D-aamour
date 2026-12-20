@@ -37,6 +37,7 @@ class FragrancePageHero(SingletonModel):
     keyword_1 = models.CharField(max_length=255, blank=True, null=True)
     keyword_2 = models.CharField(max_length=255, blank=True, null=True)
     keyword_3= models.CharField(max_length=255, blank=True, null=True)
+    keyword_4= models.CharField(max_length=255, blank=True, null=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -63,6 +64,12 @@ class First_Impression(SingletonModel):
 class Notes(SingletonModel):
     title = models.CharField(max_length=255)
     description = models.TextField()
+    fragrance_families = models.ManyToManyField(
+        'Perfumes.FragranceFamily',
+        related_name='fragrance_notes',
+        blank=True
+    )
+
     image = models.ImageField(upload_to='fragrance_page/notes/')
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -125,3 +132,5 @@ class Every_Scent_Begins_With_A_Feeling(SingletonModel):
 
     def __str__(self):
         return self.title
+
+

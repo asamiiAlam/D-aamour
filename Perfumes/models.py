@@ -31,7 +31,7 @@ class Ingredient(models.Model):
 class FragranceFamily(models.Model):
 
     name = models.CharField(max_length=100, unique=True)
-    title= models.CharField(max_length=100, blank=True, null=True)
+    keywords = models.JSONField(default=list, blank=True)
     description = models.TextField(blank=True, null=True)
     picture= models.ImageField(upload_to='fragrance_family_pictures/', blank=True, null=True)
     class Meta:

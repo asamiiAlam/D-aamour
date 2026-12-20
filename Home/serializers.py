@@ -2,7 +2,7 @@ from django.db import IntegrityError, transaction
 from rest_framework import serializers
 
 from Perfumes.models import Product
-from Perfumes.serializers import ProductSerializer_for_best_seller, ProductSerializer_forhome
+from Perfumes.serializers import FragranceFamilySerializer, FragranceLayerSerializer, ProductSerializer_for_best_seller, ProductSerializer_forhome
 
 from .models import Discover_More_Section, Hero, Footer, Our_Recommendations,BrandStorySection,Our_best_seller
 
@@ -171,6 +171,27 @@ class Our_Best_Seller_Serializer(SingletonModelSerializer):
 
 
 from Perfumes.serializers import ProductSerializer
+class ProductDetailsSerializerForDiscoverMore(serializers.ModelSerializer):
+    fragrance_families = FragranceFamilySerializer(
+        many=True,
+        read_only=True
+    )
+    class Meta:
+        model = Product
+        exclude = [
+         
+            'ingredients',
+            'mood',
+            'benefits',
+            'how_to_use',
+            'best_selling',
+            'new_arrival',
+            'price',
+            'size',
+            'gender',
+            
+        ]
+
 class DiscoverMoreSerializer(SingletonModelSerializer):
 
     # Accept product ID when creating/editing
@@ -180,9 +201,9 @@ class DiscoverMoreSerializer(SingletonModelSerializer):
     )
 
     # Return product details when retrieving
-    product_details = ProductSerializer(
+    product_details = ProductDetailsSerializerForDiscoverMore(
         source='product',
-        read_only=True
+        read_only=True,
     )
 
     class Meta:

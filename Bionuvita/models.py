@@ -239,3 +239,29 @@ class FAQ(models.Model):
                 name='unique_product_faq'
             )
         ]
+
+class TrustedBySectionForProduct(models.Model):
+
+    product=models.ForeignKey(
+        BinouvitaProduct,
+        on_delete=models.CASCADE,
+        related_name='trusted_by_section'
+    )
+    testimony=models.TextField()
+    video=models.FileField(upload_to='binouvita/trusted_by/videos/', blank=True, null=True)
+
+
+class RepresentativeOfProduct(models.Model):
+    title=models.CharField(max_length=255)
+    description=models.TextField()
+
+    product=models.OneToOneField(
+        BinouvitaProduct,
+        on_delete=models.CASCADE,
+        related_name='representatives'
+    )
+    represtative_name=models.CharField(max_length=255)
+    position=models.CharField(max_length=255)
+    image=models.ImageField(upload_to='binouvita/representatives/')
+
+    

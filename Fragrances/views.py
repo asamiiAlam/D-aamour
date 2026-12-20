@@ -6,6 +6,7 @@ from rest_framework import generics
 from Daamour.permissions import IsStaffOrReadOnly
 
 from .models import (
+    Every_Scent_Begins_With_A_Feeling,
     Find_The_Character_That_Speaks_For_You,
     First_Impression,
     FragrancePageHero,
@@ -13,6 +14,7 @@ from .models import (
 )
 
 from .serializers import (
+    Every_Scent_Begins_With_A_FeelingSerializer,
     Find_The_Character_That_Speaks_For_YouSerializer,
     First_ImpressionSerializer,
     FragrancePageHeroSerializer,
@@ -125,7 +127,9 @@ class NotesDetailView(
     generics.RetrieveUpdateAPIView
 ):
 
-    queryset = Notes.objects.all()
+    queryset = Notes.objects.prefetch_related(
+        'fragrance_families'
+    )
 
     serializer_class = NotesSerializer
 
@@ -175,3 +179,24 @@ class Find_The_Characters_That_Speak_To_You(
 
 
 
+
+
+class Every_Scent_Begins_With_A_FeelingViewSet(
+    StaffOnlyWriteMixin,
+    generics.ListCreateAPIView
+):
+
+    serializer_class = Every_Scent_Begins_With_A_FeelingSerializer
+
+    queryset = Every_Scent_Begins_With_A_Feeling.objects.all()
+    pagination_class = None
+
+class Every_Scent_Begins_With_A_FeelingDetailView(
+    StaffOnlyWriteMixin,
+    SingletonObjectMixin,
+    generics.RetrieveUpdateAPIView
+):
+
+    serializer_class = Every_Scent_Begins_With_A_FeelingSerializer
+
+    queryset = Every_Scent_Begins_With_A_Feeling.objects.all()
