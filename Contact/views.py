@@ -2,7 +2,7 @@ from django.shortcuts import render
 
 # Create your views here.
 
-from rest_framework import generics
+from rest_framework import generics, viewsets
 from rest_framework.parsers import MultiPartParser, FormParser
 
 from django.shortcuts import get_object_or_404
@@ -12,12 +12,16 @@ from Daamour.permissions import IsStaffOrReadOnly
 from .models import (
     ContactHero,
     ContactMap,
+    LetsTalk,
     Links
 )
 
 from .serializers import (
     ContactHeroSerializer,
     ContactMapSerializer,
+
+    LetsTalkSerializerForHome,
+    LetsTalkSerializerforDashboard,
     LinksSerializer
 )
 
@@ -108,3 +112,22 @@ class LinksDetailView(
 
         self.check_object_permissions(self.request, obj)
         return obj
+
+
+#letsTalkSerializer
+from rest_framework.permissions import AllowAny
+class LetsTalkViewSet(
+   
+    generics.ListCreateAPIView
+):
+    queryset = LetsTalk.objects.all()
+    serializer_class = LetsTalkSerializerForHome
+    permission_classes = [AllowAny]  # Allow anyone to submit the form
+
+
+class LetsTalkDetailView(
+    StaffOnlyWriteMixin,
+    generics.RetrieveUpdateAPIView):
+    queryset = LetsTalk.objects.all()
+    serializer_class = LetsTalkSerializerforDashboard
+

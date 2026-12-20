@@ -28,7 +28,7 @@ DEBUG = True
 ALLOWED_HOSTS = [
     '127.0.0.1',
     'localhost',
-    '192.168.68.102',
+    '192.168.68.86',
 ]
 CORS_ALLOWED_ORIGINS = [
     "http://localhost:3000",
@@ -154,7 +154,7 @@ REST_FRAMEWORK={
         'rest_framework.permissions.IsAuthenticated',
     ],
     "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
-    "PAGE_SIZE": 3,     
+    "PAGE_SIZE": 5,     
      'DEFAULT_FILTER_BACKENDS': [
         'django_filters.rest_framework.DjangoFilterBackend',
         'rest_framework.filters.SearchFilter',

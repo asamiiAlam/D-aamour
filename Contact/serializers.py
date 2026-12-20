@@ -1,12 +1,32 @@
 
+from rest_framework import serializers
+
 from Home.serializers import SingletonModelSerializer
 
 from .models import (
     ContactHero,
     ContactMap,
-    Links
+    Links,
+    LetsTalk
 )
 
+#Lets Talk Serializer
+class LetsTalkSerializerForHome(serializers.ModelSerializer):
+    class Meta:
+        model = LetsTalk
+        exclude=['patch_note']
+
+class LetsTalkSerializerforDashboard(serializers.ModelSerializer):
+    class Meta:
+        model = LetsTalk
+        fields = '__all__'
+
+        read_only_fields = [
+            'full_name',
+            'email',
+            'subject',
+            'message'
+        ]
 
 # CONTACT HERO
 class ContactHeroSerializer(SingletonModelSerializer):

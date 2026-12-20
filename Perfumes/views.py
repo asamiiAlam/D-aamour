@@ -42,7 +42,7 @@ class FragranceFamilyViewSet(StaffOnlyWriteMixin, generics.ListCreateAPIView):
     queryset = FragranceFamily.objects.all()
     serializer_class = FragranceFamilySerializer
     filter_backends = [DjangoFilterBackend,  SearchFilter]
-    filterset_fields = ["name", "description"]
+
     search_fields = ["name", "description"]
     
 
@@ -193,6 +193,7 @@ class Get_Fragrance_family_Data(StaffOnlyWriteMixin, APIView):
 class Get_Products_for_home(StaffOnlyWriteMixin, generics.ListAPIView):
 
     serializer_class = ProductSerializer_forhome
+    pagination_class=StandardPagination
 
     queryset = Product.objects.prefetch_related(
         "pictures", "fragrance_families"
@@ -222,6 +223,7 @@ class ProductImpression_SectionViewDetail(
 class Ingredientviews(generics.ListCreateAPIView):
     queryset = Ingredient.objects.all()
     serializer_class = IngredientSerializer
+    search_fields = ["name", "description"]
 
 
 class IngredientDetailView(generics.RetrieveUpdateDestroyAPIView):

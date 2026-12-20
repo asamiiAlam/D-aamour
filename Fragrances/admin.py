@@ -1,16 +1,41 @@
 from django.contrib import admin
+from django.utils.html import format_html
 
-# Register your models here.
 from .models import FragrancePageHero
 
-class FragrancePageHeroAdmin(admin.ModelAdmin):
-    list_display = ('id', 'title','description','background_image', 'created_at', 'updated_at')
-    readonly_fields = ('created_at', 'updated_at')
 
+class SingletonAdmin(admin.ModelAdmin):
     def has_add_permission(self, request):
-        if FragrancePageHero.objects.exists():
-            return False
-        return super().has_add_permission(request)
+        return (
+            super().has_add_permission(request)
+            and not self.model._default_manager.exists()
+        )
+
+    def has_delete_permission(self, request, obj=None):
+        return False
 
 
-admin.site.register(FragrancePageHero, FragrancePageHeroAdmin)
+@admin.register(FragrancePageHero)
+class FragrancePageHeroAdmin(SingletonAdmin):
+    list_display = (
+        "id",
+        "title",
+        "background_preview",
+        "created_at",
+        "updated_at",
+    )
+    list_display_links = ("id", "title")
+    search_fields = ("title", "description")
+    readonly_fields = ("created_at", "updated_at", "background_preview")
+
+    @admin.display(description="Background image")
+    def background_preview(self, obj):
+        if not obj or not obj.background_image:
+            return "No image"
+
+        return format_html(
+            '<img src="{}" alt="Background preview" loading="lazy" '
+            'style="max-width:160px;max-height:90px;object-fit:contain;'
+            'border-radius:6px;" />',
+            obj.background_image.url,
+        )

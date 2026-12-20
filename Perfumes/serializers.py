@@ -210,7 +210,7 @@ class Product_Impression_Section_Serializer(serializers.ModelSerializer):
 
     class Meta:
         model = Product_Impression_Section
-        fields = ['id', 'product', 'impression_title', 'impression_description', 'impression_keywords', 'impression_button_text', 'impression_pic']
+        fields = ['id', 'product', 'impression_title','signature_notes_count', 'fragrance_layers_count', 'impression_description', 'impression_keywords', 'impression_button_text', 'impression_pic']
 
 
 class IngredientSerializer(serializers.ModelSerializer):

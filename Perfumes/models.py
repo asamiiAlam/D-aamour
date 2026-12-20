@@ -128,10 +128,12 @@ class Product_Impression_Section(models.Model):
     impression_title = models.CharField(max_length=255)
     impression_description = models.TextField()
     impression_keywords= models.JSONField()
+    signature_notes_count= models.IntegerField()
+    fragrance_layers_count= models.IntegerField()
     impression_button_text= models.CharField(max_length=255)
     impression_pic= models.ImageField(upload_to=get_image_upload_path_of_impressions)
     
-
+      
     def __str__(self):
         return f"Impression Picture for {self.product.name}"
 

@@ -7,7 +7,10 @@ from .views import (
     ContactMapViewSet,
     ContactMapDetailView,
     LinksViewSet,
-    LinksDetailView
+    LinksDetailView,
+    LetsTalkViewSet,
+    LetsTalkDetailView
+
 )
 
 
@@ -50,6 +53,16 @@ urlpatterns = [
         'links/edit/',
         LinksDetailView.as_view(),
         name='contact_links_edit'
+    ),
+    path(
+        'lets-talk/',
+        LetsTalkViewSet.as_view(),
+        name='lets_talk'
+    ),
+    path(
+        'lets-talk/<int:pk>/',
+        LetsTalkDetailView.as_view(),
+        name='lets_talk_detail'
     ),
 
 ]
