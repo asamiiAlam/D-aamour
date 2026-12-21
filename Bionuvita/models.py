@@ -206,7 +206,7 @@ class WaysToEnjoy(models.Model):
 
 
     def __str__(self):
-        return self.name
+        return f"{self.product.name} - Ways To Enjoy"
 
 
 class BottleDetails(models.Model):
@@ -306,7 +306,7 @@ class Hero(SingletonModel):
         related_name='hero_product_3'
     )
 
-    banner_image=models.ImageField(upload_to='binouvita/hero/')
+    banner_video=models.FileField(upload_to='binouvita/hero/')
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     def __str__(self):
@@ -421,4 +421,141 @@ class BinouvitaContactFormSubmission(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
 
     def __str__(self):
-        return f"Contact Form Submission from {self.full_name}"
+       return f"Contact Form Submission from {self.first_name} {self.last_name}"
+
+
+
+class Shops(models.Model):
+
+    name = models.CharField(max_length=255)
+    pic=models.ImageField(upload_to='binouvita/shops/')
+    website = models.URLField(blank=True, null=True)
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return self.name
+class FindUsOn(SingletonModel):
+
+    title = models.CharField(max_length=255)
+    description = models.TextField()
+    # Timestamps
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta(SingletonModel.Meta):
+        verbose_name = "Find Us On Section"
+        verbose_name_plural = "Find Us On Section"
+
+    def __str__(self):
+        return self.title
+
+
+class WellnessNeeds(SingletonModel):
+
+    title = models.CharField(max_length=255)
+    description = models.TextField()
+    # Timestamps
+    pic_1=models.ImageField(upload_to='binouvita/wellness_needs/')
+    pic_2=models.ImageField(upload_to='binouvita/wellness_needs/')
+    pic_3=models.ImageField(upload_to='binouvita/wellness_needs/')
+    pic_4=models.ImageField(upload_to='binouvita/wellness_needs/')
+  
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta(SingletonModel.Meta):
+        verbose_name = "Wellness Needs Section"
+        verbose_name_plural = "Wellness Needs Section"
+
+    def __str__(self):
+        return self.title
+
+
+class OurProducts(SingletonModel):
+
+    title=models.CharField(max_length=255)
+    subtitle=models.TextField()
+    product_1=models.ForeignKey(
+        BinouvitaProduct,
+        on_delete=models.CASCADE,
+        related_name='our_products_product_1'
+    )
+    product_2=models.ForeignKey(
+        BinouvitaProduct,
+        on_delete=models.CASCADE,
+        related_name='our_products_product_2'
+    )
+    product_3=models.ForeignKey(
+        BinouvitaProduct,
+        on_delete=models.CASCADE,
+        related_name='our_products_product_3'
+    )
+
+    class Meta(SingletonModel.Meta):
+        verbose_name = "Our Products Section"
+        verbose_name_plural = "Our Products Section"
+
+    def __str__(self):
+        return self.title
+
+    
+class OurStory(SingletonModel):
+
+    title=models.CharField(max_length=255)
+    description=models.TextField()
+    story_pic=models.ImageField(upload_to='binouvita/our_story/')
+    class Meta(SingletonModel.Meta):
+        verbose_name = "Our Story Section"
+        verbose_name_plural = "Our Story Section"
+
+    def __str__(self):
+        return self.title
+
+
+class OurProcess(SingletonModel):
+
+    title=models.CharField(max_length=255)
+    description=models.TextField()
+    step_1_title=models.CharField(max_length=255)
+    step_1_description=models.TextField()
+    step_1_pic=models.ImageField(upload_to='binouvita/our_process/')
+    
+    step_2_title=models.CharField(max_length=255)
+    step_2_description=models.TextField()
+    step_2_pic=models.ImageField(upload_to='binouvita/our_process/')
+    
+    step_3_title=models.CharField(max_length=255)
+    step_3_description=models.TextField()
+    step_3_pic=models.ImageField(upload_to='binouvita/our_process/')
+
+    step_4_title=models.CharField(max_length=255)
+    step_4_description=models.TextField()
+    step_4_pic=models.ImageField(upload_to='binouvita/our_process/')
+            
+    background_pic=models.ImageField(upload_to='binouvita/our_process/')
+    
+    class Meta(SingletonModel.Meta):
+        verbose_name = "Our Process Section"
+        verbose_name_plural = "Our Process Section"
+
+    def __str__(self):
+        return self.title
+
+
+
+class QualityPromiseDetails(SingletonModel):
+
+  background_image=models.ImageField(upload_to='binouvita/quality_promise/')
+  title_1=models.CharField(max_length=255)
+  description_1=models.TextField()
+  small_image_1=models.ImageField(upload_to='binouvita/quality_promise/')
+  title_2=models.CharField(max_length=255)
+  description_2=models.TextField()
+  
+  small_image_2=models.ImageField(upload_to='binouvita/quality_promise/')
+  title_3=models.CharField(max_length=255)
+  description_3=models.TextField()
+  
+  small_image_3=models.ImageField(upload_to='binouvita/quality_promise/')

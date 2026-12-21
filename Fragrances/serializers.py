@@ -187,18 +187,20 @@ class Find_The_Character_That_Speaks_For_YouSerializer(serializers.ModelSerializ
                 'created_at',
                 'updated_at'
             ]
-
+from Perfumes.serializers import ProductPictureSerializer
 class product_serializer_for_Every_Scent_Begins_With_A_FeelingSerializer(serializers.ModelSerializer):
-  
+    images=ProductPictureSerializer(many=True, read_only=True, source='pictures')
     class Meta:
         model = Product
         fields = [
             'id',
             'name',
-            'price',
+
             'mood',
             'description',
             'signature_notes',
+            'images',
+
             
 
         ]

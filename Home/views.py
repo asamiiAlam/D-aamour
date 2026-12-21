@@ -158,7 +158,11 @@ class DiscoverMoreSectionViewSet(
     StaffOnlyWriteMixin,
     generics.ListCreateAPIView
 ):
-    queryset = Discover_More_Section.objects.all()
+    queryset = Discover_More_Section.objects.select_related(
+    'product'
+    ).prefetch_related(
+    'product__pictures'
+    )
     serializer_class = DiscoverMoreSerializer
     pagination_class = None
 
@@ -167,7 +171,11 @@ class DiscoverMoreSectionDetailView(
     StaffOnlyWriteMixin,
     generics.RetrieveUpdateAPIView
 ):
-    queryset = Discover_More_Section.objects.all()
+    queryset = Discover_More_Section.objects.select_related(
+    'product'
+     ).prefetch_related(
+    'product__pictures'
+    )
     serializer_class = DiscoverMoreSerializer
 
     def get_object(self):

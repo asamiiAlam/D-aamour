@@ -132,6 +132,7 @@ class Discover_More_Section(SingletonModel):
         on_delete=models.PROTECT,
         related_name='discover_more'
     )
+    background_image= models.ImageField(upload_to='discover_more/background/')
     cta_title= models.CharField(max_length=255)
     cta_link= models.URLField()
 

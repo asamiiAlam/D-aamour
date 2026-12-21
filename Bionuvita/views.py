@@ -1,182 +1,226 @@
-from django.shortcuts import render
 
-# Create your views here.
-
-from rest_framework import viewsets, serializers
-from rest_framework.parsers import MultiPartParser, FormParser, JSONParser
-from rest_framework.filters import SearchFilter, OrderingFilter
-from rest_framework.pagination import PageNumberPagination
-
-from django_filters.rest_framework import DjangoFilterBackend
-from django.db.models.deletion import ProtectedError
-
+from rest_framework.permissions import AllowAny
+from rest_framework import viewsets
 from Daamour.permissions import IsStaffOrReadOnly
-
-from .models import (
+from Bionuvita.models import (
+    
+    
+    FAQ,
     BinouvitaCategory,
+    BinouvitaCertification,
     BinouvitaConcern,
+    BinouvitaContactFormSubmission,
     BinouvitaIngredient,
     BinouvitaProduct,
     BinouvitaProductImages,
+    BionuvitaContactInfo,
+    BionuvitaFooter,
+    BottleDetails,
+    FindUsOn,
+    Hero,
+    OurProcess,
+    OurProducts,
+    OurStory,
+    ProductHighlight,
+    QualityPromiseDetails,
+    RepresentativeOfProduct,
+    Shops,
+    WaysToEnjoy,
+    TrustedBySectionForProduct,
+    WellnessNeeds
+
+
 )
 
-from .serializers import (
-    BinouvitaCategorySerializer,
-    BinouvitaConcernSerializer,
-    BinouvitaIngredientSerializer,
-    BinouvitaProductSerializer,
-    BinouvitaProductImagesSerializer,
-    BinouvitaProductSerializerForHome,
+
+from . serializers import (
+
+ BinouvitaCategorySerializer,
+ BinouvitaConcernSerializer,
+ BinouvitaContactFormSubmissionSerializer,
+ BinouvitaIngredientSerializer,
+ BinouvitaCertificationSerializer,
+ BinouvitaProductImagesSerializer,
+ BinouvitaProductSerializer,
+ BionuvitaContactInfoSerializer,
+ BottleDetailsSerializer,
+ FAQSerializer,
+ FindUsOnSerializer,
+ HeroSerializer,
+ OurProcessSerializer,
+ OurProductsSerializer,
+ OurStorySerializer,
+ ProductHighlightSerializer,
+ QualityPromiseDetailsSerializer,
+ RepresentativeOfProductSerializer,
+ ShopsSerializer,
+ TrustedBySectionForProductSerializer,
+ WaysToEnjoySerializer,
+ BionuvitaFooterSerializer,
+ WellnessNeedsSerializer
+
 )
 
-
-class StaffOnlyWriteMixin:
+class BinouvitaCategoryViewSet(viewsets.ModelViewSet):
+    queryset = BinouvitaCategory.objects.all()
+    serializer_class = BinouvitaCategorySerializer  
     permission_classes = [IsStaffOrReadOnly]
 
 
-class BinouvitaProductPagination(PageNumberPagination):
-    page_size = 20
-
-
-class BinouvitaCategoryViewSet(
-    StaffOnlyWriteMixin,
-    viewsets.ModelViewSet
-):
-    queryset = BinouvitaCategory.objects.all().order_by("id")
-    serializer_class = BinouvitaCategorySerializer
-   
-    def perform_destroy(self, instance):
-        try:
-            instance.delete()
-        except ProtectedError:
-            raise serializers.ValidationError({
-                "category": "This category is assigned to products."
-            })
-
-
-class BinouvitaConcernViewSet(
-    StaffOnlyWriteMixin,
-    viewsets.ModelViewSet
-):
-    queryset = BinouvitaConcern.objects.all().order_by("id")
+class BinouvitaConcernViewSet(viewsets.ModelViewSet):
+    queryset = BinouvitaConcern.objects.all()
     serializer_class = BinouvitaConcernSerializer
+    permission_classes = [IsStaffOrReadOnly]
 
 
-
-class BinouvitaIngredientViewSet(
-    StaffOnlyWriteMixin,
-    viewsets.ModelViewSet
-):
-    queryset = BinouvitaIngredient.objects.all().order_by("id")
+class BinouvitaIngredientViewSet(viewsets.ModelViewSet):
+    queryset = BinouvitaIngredient.objects.all()
     serializer_class = BinouvitaIngredientSerializer
-   
+    permission_classes = [IsStaffOrReadOnly]
 
-    def perform_destroy(self, instance):
 
-        if instance.products.exists():
-            raise serializers.ValidationError({
-                "ingredient": "This ingredient is assigned to products."
-            })
 
-        instance.delete()
+class BinouvitaCertificationViewSet(viewsets.ModelViewSet):
+    queryset = BinouvitaCertification.objects.all()
+    serializer_class = BinouvitaCertificationSerializer
+    permission_classes = [IsStaffOrReadOnly]
 
-class BinouvitaProductViewSet(
-    StaffOnlyWriteMixin,
-    viewsets.ModelViewSet
-):
+
+
+class BinouvitaProductImagesViewSet(viewsets.ModelViewSet):
+    queryset = BinouvitaProductImages.objects.all()
+    serializer_class = BinouvitaProductImagesSerializer
+    permission_classes = [IsStaffOrReadOnly]
+
+
+class ProductHighlightViewSet(viewsets.ModelViewSet):
+    queryset = ProductHighlight.objects.all()
+    serializer_class = ProductHighlightSerializer
+    permission_classes = [IsStaffOrReadOnly]
+
+class WaysToEnjoyViewSet(viewsets.ModelViewSet):
+    queryset = WaysToEnjoy.objects.all()
+    serializer_class = WaysToEnjoySerializer
+    permission_classes = [IsStaffOrReadOnly]
+
+
+
+class BottleDetailsViewSet(viewsets.ModelViewSet):
+    queryset = BottleDetails.objects.all()
+    serializer_class = BottleDetailsSerializer
+    permission_classes = [IsStaffOrReadOnly]
+
+
+class FAQViewset(viewsets.ModelViewSet): 
+    queryset = FAQ.objects.all()
+    serializer_class = FAQSerializer
+    permission_classes = [IsStaffOrReadOnly]
+
+
+class TrustedBySectionForBionuvitaViewSet(viewsets.ModelViewSet):
+    queryset = TrustedBySectionForProduct.objects.all()
+    serializer_class = TrustedBySectionForProductSerializer
+    permission_classes = [IsStaffOrReadOnly]
+
+
+class RepresentativeOfProductViewSet(viewsets.ModelViewSet):
+    queryset = RepresentativeOfProduct.objects.all()
+    serializer_class = RepresentativeOfProductSerializer
+    permission_classes = [IsStaffOrReadOnly]
+
+
+
+
+
+
+class BinouvitaProductViewSet(viewsets.ModelViewSet):
+    queryset = (
+        BinouvitaProduct.objects
+        .select_related(
+            "category",
+            "ways_to_enjoy",
+            "representatives",
+        )
+        .prefetch_related(
+            "certificates",
+            "concerns",
+            "ingredients",
+            "images",
+            "highlights",
+            "bottle_details",
+            "faqs",
+            "trusted_by_section",
+        )
+    )
 
     serializer_class = BinouvitaProductSerializer
-    pagination_class = BinouvitaProductPagination
-
-    
-
-    filter_backends = [
-        DjangoFilterBackend,
-        SearchFilter,
-        OrderingFilter
-    ]
-
-    filterset_fields = [
-        "category",
-        "concerns",
-        "ingredients",
-        "is_active"
-    ]
-
-    search_fields = [
-        "name",
-        "description",
-        "category__name",
-        "concerns__name",
-        "ingredients__name"
-    ]
-
-    ordering_fields = [
-        "price",
-        "name",
-        "created_at",
-        "id"
-    ]
-
-    ordering = ["-created_at", "-id"]
-
-    def get_queryset(self):
-
-        queryset = BinouvitaProduct.objects.select_related(
-            "category"
-        ).prefetch_related(
-            "concerns",
-            "ingredients",
-            "images"
-        )
-        return queryset
+    permission_classes = [IsStaffOrReadOnly]
 
 
-class BinouvitaProductImagesViewSet(
-    StaffOnlyWriteMixin,
-    viewsets.ModelViewSet
-):
 
-    serializer_class = BinouvitaProductImagesSerializer
-    
-
-    filter_backends = [DjangoFilterBackend]
-    filterset_fields = ["product"]
-    def get_queryset(self):
-        queryset = BinouvitaProductImages.objects.select_related(
-            "product"
-        ).all()
-        return queryset
-
-    def perform_destroy(self, instance):
-
-        if instance.product.images.count() <= 1:
-            raise serializers.ValidationError({
-                "image": "A product must have at least one image."
-            })
-
-        instance.delete()
+class HeroViewset(viewsets.ModelViewSet):
+    queryset = Hero.objects.all()
+    serializer_class = HeroSerializer
+    permission_classes = [IsStaffOrReadOnly]
 
 
-class BionuvitaProductsForHomeViewSet(
-    StaffOnlyWriteMixin,
-    viewsets.ReadOnlyModelViewSet
-):
-    serializer_class = BinouvitaProductSerializerForHome
-    pagination_class = BinouvitaProductPagination
+class BionuvitaFooterViewset(viewsets.ModelViewSet):
+    queryset = BionuvitaFooter.objects.all()
+    serializer_class =BionuvitaFooterSerializer
 
-    def get_queryset(self):
+    permission_classes = [IsStaffOrReadOnly]
 
-        queryset = BinouvitaProduct.objects.select_related(
-            "category"
-        ).prefetch_related(
-            "concerns",
-            "ingredients",
-            "images"
-        ).filter(
-            is_active=True
-        ).order_by("-created_at", "-id")
 
-        return queryset
+class BionuvitaContactInfoVIewset(viewsets.ModelViewSet):
+    queryset =BionuvitaContactInfo.objects.all()
+    serializer_class = BionuvitaContactInfoSerializer
+    permission_classes = [IsStaffOrReadOnly]
 
+
+
+class FindUsOnContactInfoViewSet(viewsets.ModelViewSet):
+    queryset = FindUsOn.objects.all()
+    serializer_class = FindUsOnSerializer
+    permission_classes = [IsStaffOrReadOnly]
+
+
+class WellnessNeedsViewSet(viewsets.ModelViewSet):
+    queryset = WellnessNeeds.objects.all()
+    serializer_class = WellnessNeedsSerializer
+    permission_classes = [IsStaffOrReadOnly]
+
+
+
+class OurProductsViewSet(viewsets.ModelViewSet):
+    queryset = OurProducts.objects.all()
+    serializer_class = OurProductsSerializer
+    permission_classes = [IsStaffOrReadOnly]
+
+
+class OurStoryViewSet(viewsets.ModelViewSet):
+    queryset = OurStory.objects.all()
+    serializer_class = OurStorySerializer
+    permission_classes = [IsStaffOrReadOnly]
+
+
+class  OurProcessSerializerViewSet(viewsets.ModelViewSet):
+    queryset = OurProcess.objects.all()
+    serializer_class = OurProcessSerializer
+    permission_classes = [IsStaffOrReadOnly]
+
+class QualityPromiseDetailsViewSet(viewsets.ModelViewSet):
+    queryset = QualityPromiseDetails.objects.all()
+    serializer_class = QualityPromiseDetailsSerializer
+    permission_classes = [IsStaffOrReadOnly]
+
+class BinouvitaContactFormSubmissionViewSet(viewsets.ModelViewSet):
+    queryset = BinouvitaContactFormSubmission.objects.all()
+    serializer_class = BinouvitaContactFormSubmissionSerializer
+    permission_classes = [AllowAny]  # Allow anyone to submit the contact form
+
+
+class ShopsViewset(viewsets.ModelViewSet):
+    queryset = Shops.objects.all()
+    serializer_class = ShopsSerializer
+    permission_classes = [IsStaffOrReadOnly]
 

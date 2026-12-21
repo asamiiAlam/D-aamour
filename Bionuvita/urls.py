@@ -1,50 +1,200 @@
 
+from django.urls import path, include
 from rest_framework.routers import DefaultRouter
 
 from .views import (
     BinouvitaCategoryViewSet,
     BinouvitaConcernViewSet,
     BinouvitaIngredientViewSet,
-    BinouvitaProductViewSet,
+    BinouvitaCertificationViewSet,
     BinouvitaProductImagesViewSet,
-    BionuvitaProductsForHomeViewSet
+    BinouvitaProductViewSet,
+    ProductHighlightViewSet,
+    WaysToEnjoyViewSet,
+    BottleDetailsViewSet,
+    FAQViewset,
+    TrustedBySectionForBionuvitaViewSet,
+    RepresentativeOfProductViewSet,
+    HeroViewset,
+    BionuvitaFooterViewset,
+    BionuvitaContactInfoVIewset,
+    FindUsOnContactInfoViewSet,
+    WellnessNeedsViewSet,
+    OurProductsViewSet,
+    OurStoryViewSet,
+    OurProcessSerializerViewSet,
+    QualityPromiseDetailsViewSet,
+    BinouvitaContactFormSubmissionViewSet,
+    ShopsViewset,
 )
 
+
 router = DefaultRouter()
+
+
+# ============================================================
+# PRODUCT CATALOGUE
+# ============================================================
 
 router.register(
     r"categories",
     BinouvitaCategoryViewSet,
-    basename="binouvita-category"
+    basename="bionuvita-category"
 )
 
 router.register(
     r"concerns",
     BinouvitaConcernViewSet,
-    basename="binouvita-concern"
+    basename="bionuvita-concern"
 )
 
 router.register(
     r"ingredients",
     BinouvitaIngredientViewSet,
-    basename="binouvita-ingredient"
+    basename="bionuvita-ingredient"
 )
 
 router.register(
-    r"bionuvita-products",
+    r"certifications",
+    BinouvitaCertificationViewSet,
+    basename="bionuvita-certification"
+)
+
+
+# ============================================================
+# PRODUCTS
+# ============================================================
+
+router.register(
+    r"products",
     BinouvitaProductViewSet,
-    basename="binouvita-product"
+    basename="bionuvita-product"
 )
 
 router.register(
-    r"bionuvita-product-images",
+    r"product-images",
     BinouvitaProductImagesViewSet,
-    basename="binouvita-product-image"
-)
-router.register(
-    r"bionuvita-products-for-home",
-    BionuvitaProductsForHomeViewSet,
-    basename="bionuvita-products-for-home"
+    basename="bionuvita-product-image"
 )
 
-urlpatterns = router.urls
+router.register(
+    r"product-highlights",
+    ProductHighlightViewSet,
+    basename="bionuvita-product-highlight"
+)
+
+router.register(
+    r"ways-to-enjoy",
+    WaysToEnjoyViewSet,
+    basename="bionuvita-ways-to-enjoy"
+)
+
+router.register(
+    r"bottle-details",
+    BottleDetailsViewSet,
+    basename="bionuvita-bottle-detail"
+)
+
+router.register(
+    r"faqs",
+    FAQViewset,
+    basename="bionuvita-faq"
+)
+
+router.register(
+    r"trusted-by",
+    TrustedBySectionForBionuvitaViewSet,
+    basename="bionuvita-trusted-by"
+)
+
+router.register(
+    r"representatives",
+    RepresentativeOfProductViewSet,
+    basename="bionuvita-representative"
+)
+
+
+# ============================================================
+# HOMEPAGE SECTIONS
+# ============================================================
+
+router.register(
+    r"hero",
+    HeroViewset,
+    basename="bionuvita-hero"
+)
+
+router.register(
+    r"our-products",
+    OurProductsViewSet,
+    basename="bionuvita-our-products"
+)
+
+router.register(
+    r"our-story",
+    OurStoryViewSet,
+    basename="bionuvita-our-story"
+)
+
+router.register(
+    r"our-process",
+    OurProcessSerializerViewSet,
+    basename="bionuvita-our-process"
+)
+
+router.register(
+    r"wellness-needs",
+    WellnessNeedsViewSet,
+    basename="bionuvita-wellness-needs"
+)
+
+router.register(
+    r"quality-promise",
+    QualityPromiseDetailsViewSet,
+    basename="bionuvita-quality-promise"
+)
+
+router.register(
+    r"find-us-on",
+    FindUsOnContactInfoViewSet,
+    basename="bionuvita-find-us-on"
+)
+
+
+# ============================================================
+# FOOTER AND CONTACT INFORMATION
+# ============================================================
+
+router.register(
+    r"footer",
+    BionuvitaFooterViewset,
+    basename="bionuvita-footer"
+)
+
+router.register(
+    r"contact-info",
+    BionuvitaContactInfoVIewset,
+    basename="bionuvita-contact-info"
+)
+
+
+# ============================================================
+# CONTACT FORM AND SHOPS
+# ============================================================
+
+router.register(
+    r"contact-submissions",
+    BinouvitaContactFormSubmissionViewSet,
+    basename="bionuvita-contact-submission"
+)
+
+router.register(
+    r"shops",
+    ShopsViewset,
+    basename="bionuvita-shops"
+)
+
+
+urlpatterns = [
+    path("", include(router.urls)),
+]

@@ -2,7 +2,7 @@ from django.db import IntegrityError, transaction
 from rest_framework import serializers
 
 from Perfumes.models import Product
-from Perfumes.serializers import FragranceFamilySerializer, FragranceLayerSerializer, ProductSerializer_for_best_seller, ProductSerializer_forhome
+from Perfumes.serializers import FragranceFamilySerializer, FragranceLayerSerializer, ProductPictureSerializer, ProductSerializer_for_best_seller, ProductSerializer_forhome
 
 from .models import Discover_More_Section, Hero, Footer, Our_Recommendations,BrandStorySection,Our_best_seller
 
@@ -176,6 +176,15 @@ class ProductDetailsSerializerForDiscoverMore(serializers.ModelSerializer):
         many=True,
         read_only=True
     )
+    picture=serializers.SerializerMethodField(
+   
+        read_only=True
+    )
+    def get_picture(self, obj):
+        first_picture = obj.pictures.first()
+        if first_picture:
+            return ProductPictureSerializer(first_picture).data
+        return None
     class Meta:
         model = Product
         exclude = [

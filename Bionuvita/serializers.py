@@ -1,84 +1,228 @@
-from django.db import transaction
-from rest_framework import serializers
 
+from rest_framework import serializers
 
 from .models import (
     BinouvitaCategory,
     BinouvitaConcern,
     BinouvitaIngredient,
-    BinouvitaProduct,
     BinouvitaProductImages,
+    BinouvitaCertification,
+    BinouvitaProduct,
+    ProductHighlight,
+    WaysToEnjoy,
+    BottleDetails,
+    FAQ,
+    TrustedBySectionForProduct,
+    RepresentativeOfProduct,
+    Hero,
+    BionuvitaFooter,
+    BionuvitaContactInfo,
+    BinouvitaContactFormSubmission,
+    Shops,
+    FindUsOn,
+    WellnessNeeds,
+    OurProducts,
+    OurStory,
+    OurProcess,
+    QualityPromiseDetails,
 )
 
 
+# ============================================================
+# REUSABLE SINGLETON SERIALIZER
+# ============================================================
+
+class SingletonModelSerializer(serializers.ModelSerializer):
+
+    def validate(self, attrs):
+        attrs = super().validate(attrs)
+
+        if self.instance is None and self.Meta.model.objects.exists():
+            raise serializers.ValidationError(
+                "Only one instance is allowed. Update the existing record."
+            )
+
+        return attrs
+
+
+# ============================================================
+# BASIC SERIALIZERS
+# ============================================================
+
 class BinouvitaCategorySerializer(serializers.ModelSerializer):
+
     class Meta:
         model = BinouvitaCategory
-        fields = "__all__"
+        fields = ["id", "name", "description"]
 
 
 class BinouvitaConcernSerializer(serializers.ModelSerializer):
+
     class Meta:
         model = BinouvitaConcern
-        fields = "__all__"
+        fields = ["id", "name", "description", "image"]
 
 
 class BinouvitaIngredientSerializer(serializers.ModelSerializer):
+
     class Meta:
         model = BinouvitaIngredient
-        fields = "__all__"
+        fields = ["id", "name", "description"]
+
+
+class BinouvitaCertificationSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = BinouvitaCertification
+        fields = ["id", "name", "description", "image"]
 
 
 class BinouvitaProductImagesSerializer(serializers.ModelSerializer):
-    product=serializers.StringRelatedField(read_only=True)
+
     class Meta:
         model = BinouvitaProductImages
-        fields = ["id", "image","product"]
+        fields = ["id", "product", "image"]
 
-class BinouvitaProductSerializerForHome(serializers.ModelSerializer):
-    picture = serializers.SerializerMethodField()
-    category=serializers.StringRelatedField(read_only=True)
-    concerns=serializers.StringRelatedField(many=True,read_only=True)
-    ingredients=serializers.StringRelatedField(many=True,read_only=True)
-    def get_picture(self, obj):
-        picture = obj.images.first()
-        if picture:
-            return picture.image.url
-        return None
+
+class ProductHighlightSerializer(serializers.ModelSerializer):
+
     class Meta:
-        model = BinouvitaProduct
+        model = ProductHighlight
+        fields = ["id", "product", "icon", "title"]
 
+
+class WaysToEnjoySerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = WaysToEnjoy
         fields = [
             "id",
-            "name",
-            "slug",
-            "price",
-            "picture",
-            "category",
-            "concerns",
-            "ingredients",
-           
+            "product",
+            "title_1", "description_1", "pic_1",
+            "title_2", "description_2", "pic_2",
+            "title_3", "description_3", "pic_3",
+            "title_4", "description_4", "pic_4",
         ]
 
-        read_only_fields = [
+
+class BottleDetailsSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = BottleDetails
+        fields = [
             "id",
-            "slug",
-            
+            "product",
+            "title",
+            "amount",
+            "unit",
+            "position",
         ]
+
+
+class FAQSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = FAQ
+        fields = [
+            "id",
+            "product",
+            "order",
+            "question",
+            "answer",
+            "video",
+        ]
+
+
+class TrustedBySectionForProductSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = TrustedBySectionForProduct
+        fields = [
+            "id",
+            "product",
+            "testimony",
+            "video",
+        ]
+
+
+class RepresentativeOfProductSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = RepresentativeOfProduct
+        fields = [
+            "id",
+            "product",
+            "title",
+            "description",
+            "represtative_name",
+            "position",
+            "image",
+        ]
+
+
+# ============================================================
+# PRODUCT SERIALIZER
+# ============================================================
+
 class BinouvitaProductSerializer(serializers.ModelSerializer):
 
-    # Accept multiple images from frontend
-    images = serializers.ListField(
-        child=serializers.ImageField(),
-        write_only=True,
-        required=False
+    category_details = BinouvitaCategorySerializer(
+        source="category",
+        read_only=True,
     )
 
-    # Return uploaded images to frontend
-    pictures = BinouvitaProductImagesSerializer(
-        source="images",
+    certificates_details = BinouvitaCertificationSerializer(
+        source="certificates",
         many=True,
-        read_only=True
+        read_only=True,
+    )
+
+    concerns_details = BinouvitaConcernSerializer(
+        source="concerns",
+        many=True,
+        read_only=True,
+    )
+
+    ingredients_details = BinouvitaIngredientSerializer(
+        source="ingredients",
+        many=True,
+        read_only=True,
+    )
+
+    images = BinouvitaProductImagesSerializer(
+        many=True,
+        read_only=True,
+    )
+
+    highlights = ProductHighlightSerializer(
+        many=True,
+        read_only=True,
+    )
+
+    ways_to_enjoy = WaysToEnjoySerializer(
+        read_only=True,
+        allow_null=True,
+    )
+
+    bottle_details = BottleDetailsSerializer(
+        many=True,
+        read_only=True,
+    )
+
+    faqs = FAQSerializer(
+        many=True,
+        read_only=True,
+    )
+
+    trusted_by_section = TrustedBySectionForProductSerializer(
+        many=True,
+        read_only=True,
+    )
+
+    representative_details = RepresentativeOfProductSerializer(
+        source="representatives",
+        read_only=True,
+        allow_null=True,
     )
 
     class Meta:
@@ -89,60 +233,287 @@ class BinouvitaProductSerializer(serializers.ModelSerializer):
             "name",
             "slug",
             "description",
+            "benefits",
+            "how_to_use",
+
+            "category",
+            "category_details",
+
+            "certificates",
+            "certificates_details",
+
+            "concerns",
+            "concerns_details",
+
+            "ingredients",
+            "ingredients_details",
+
             "price",
             "is_active",
+
             "images",
-            "pictures",
-            "category",
-            "concerns",
-            "ingredients",
+            "highlights",
+            "ways_to_enjoy",
+            "bottle_details",
+            "faqs",
+            "trusted_by_section",
+            "representative_details",
+
             "created_at",
-            "updated_at"
+            "updated_at",
         ]
 
         read_only_fields = [
             "id",
             "slug",
             "created_at",
-            "updated_at"
+            "updated_at",
         ]
 
-    def create(self, validated_data):
 
-        images = validated_data.pop("images", [])
+# ============================================================
+# HERO SERIALIZER
+# ============================================================
 
-        if not images:
-            raise serializers.ValidationError({
-                "images": "At least one image is required."
-            })
+class HeroSerializer(SingletonModelSerializer):
 
-        with transaction.atomic():
+    product_1_details = BinouvitaProductSerializer(
+        source="product_1",
+        read_only=True,
+    )
 
-            product = super().create(validated_data)
+    product_2_details = BinouvitaProductSerializer(
+        source="product_2",
+        read_only=True,
+    )
 
-            for image in images:
-                BinouvitaProductImages.objects.create(
-                    product=product,
-                    image=image
-                )
+    product_3_details = BinouvitaProductSerializer(
+        source="product_3",
+        read_only=True,
+    )
 
-        return product
+    class Meta:
+        model = Hero
+        exclude = ["singleton"]
 
-    def update(self, instance, validated_data):
+        read_only_fields = [
+            "created_at",
+            "updated_at",
+        ]
 
-        images = validated_data.pop("images", [])
 
-        with transaction.atomic():
+# ============================================================
+# FOOTER SERIALIZER
+# ============================================================
 
-            product = super().update(
-                instance,
-                validated_data
+class BionuvitaFooterSerializer(SingletonModelSerializer):
+
+    class Meta:
+        model = BionuvitaFooter
+        exclude = ["singleton"]
+
+        read_only_fields = [
+            "created_at",
+            "updated_at",
+        ]
+
+    def validate_support_links(self, value):
+        return self.validate_link_list(value, "support_links")
+
+    def validate_legal_links(self, value):
+        return self.validate_link_list(value, "legal_links")
+
+    @staticmethod
+    def validate_link_list(value, field_name):
+
+        if not isinstance(value, list):
+            raise serializers.ValidationError(
+                f"{field_name} must be a list of objects."
             )
 
-            for image in images:
-                BinouvitaProductImages.objects.create(
-                    product=product,
-                    image=image
+        for index, item in enumerate(value):
+
+            if not isinstance(item, dict):
+                raise serializers.ValidationError(
+                    f"Item {index + 1} must be an object."
                 )
 
-        return product
+            if (
+                not isinstance(item.get("title"), str)
+                or not item["title"].strip()
+            ):
+                raise serializers.ValidationError(
+                    f"Item {index + 1} must contain a non-empty title."
+                )
+
+            if (
+                not isinstance(item.get("url"), str)
+                or not item["url"].strip()
+            ):
+                raise serializers.ValidationError(
+                    f"Item {index + 1} must contain a non-empty url."
+                )
+
+        return value
+
+
+# ============================================================
+# CONTACT INFORMATION SERIALIZER
+# ============================================================
+
+class BionuvitaContactInfoSerializer(SingletonModelSerializer):
+
+    class Meta:
+        model = BionuvitaContactInfo
+        exclude = ["singleton"]
+
+        read_only_fields = [
+            "created_at",
+            "updated_at",
+        ]
+
+
+# ============================================================
+# FIND US ON SERIALIZER
+# ============================================================
+
+class FindUsOnSerializer(SingletonModelSerializer):
+
+    class Meta:
+        model = FindUsOn
+        exclude = ["singleton"]
+
+        read_only_fields = [
+            "created_at",
+            "updated_at",
+        ]
+
+
+# ============================================================
+# WELLNESS NEEDS SERIALIZER
+# ============================================================
+
+class WellnessNeedsSerializer(SingletonModelSerializer):
+
+    class Meta:
+        model = WellnessNeeds
+        exclude = ["singleton"]
+
+        read_only_fields = [
+            "created_at",
+            "updated_at",
+        ]
+
+
+# ============================================================
+# OUR PRODUCTS SERIALIZER
+# ============================================================
+
+class OurProductsSerializer(SingletonModelSerializer):
+
+    product_1_details = BinouvitaProductSerializer(
+        source="product_1",
+        read_only=True,
+    )
+
+    product_2_details = BinouvitaProductSerializer(
+        source="product_2",
+        read_only=True,
+    )
+
+    product_3_details = BinouvitaProductSerializer(
+        source="product_3",
+        read_only=True,
+    )
+
+    class Meta:
+        model = OurProducts
+        exclude = ["singleton"]
+
+
+# ============================================================
+# OUR STORY SERIALIZER
+# ============================================================
+
+class OurStorySerializer(SingletonModelSerializer):
+
+    class Meta:
+        model = OurStory
+        exclude = ["singleton"]
+
+
+# ============================================================
+# OUR PROCESS SERIALIZER
+# ============================================================
+
+class OurProcessSerializer(SingletonModelSerializer):
+
+    class Meta:
+        model = OurProcess
+        exclude = ["singleton"]
+
+
+# ============================================================
+# QUALITY PROMISE SERIALIZER
+# ============================================================
+
+class QualityPromiseDetailsSerializer(SingletonModelSerializer):
+
+    class Meta:
+        model = QualityPromiseDetails
+        exclude = ["singleton"]
+
+
+# ============================================================
+# CONTACT FORM SUBMISSION SERIALIZER
+# ============================================================
+
+class BinouvitaContactFormSubmissionSerializer(serializers.ModelSerializer):
+
+    phone = serializers.CharField(max_length=32)
+
+    class Meta:
+        model = BinouvitaContactFormSubmission
+
+        fields = [
+            "id",
+            "first_name",
+            "last_name",
+            "email",
+            "phone",
+            "subject",
+            "message",
+            "created_at",
+            "updated_at",
+        ]
+
+        read_only_fields = [
+            "id",
+            "created_at",
+            "updated_at",
+        ]
+
+
+# ============================================================
+# SHOPS SERIALIZER
+# ============================================================
+
+class ShopsSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = Shops
+
+        fields = [
+            "id",
+            "name",
+            "pic",
+            "website",
+            "created_at",
+            "updated_at",
+        ]
+
+        read_only_fields = [
+            "id",
+            "created_at",
+            "updated_at",
+        ]
