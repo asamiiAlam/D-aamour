@@ -1,4 +1,5 @@
-
+from rest_framework import generics
+from rest_framework.permissions import AllowAny
 from rest_framework.permissions import AllowAny
 from rest_framework import viewsets
 from Daamour.permissions import IsStaffOrReadOnly
@@ -27,14 +28,15 @@ from Bionuvita.models import (
     Shops,
     WaysToEnjoy,
     TrustedBySectionForProduct,
-    WellnessNeeds
+    WellnessNeeds,
+    BannersForHome
 
 
 )
 
 
 from . serializers import (
-
+BinouvitaProductsForHomeSerializer,
  BinouvitaCategorySerializer,
  BinouvitaConcernSerializer,
  BinouvitaContactFormSubmissionSerializer,
@@ -57,7 +59,8 @@ from . serializers import (
  TrustedBySectionForProductSerializer,
  WaysToEnjoySerializer,
  BionuvitaFooterSerializer,
- WellnessNeedsSerializer
+ WellnessNeedsSerializer,
+ BannerForHomeSerializer
 
 )
 
@@ -224,3 +227,35 @@ class ShopsViewset(viewsets.ModelViewSet):
     serializer_class = ShopsSerializer
     permission_classes = [IsStaffOrReadOnly]
 
+class BannersForHomeViewSet(viewsets.ModelViewSet):
+    queryset = BannersForHome.objects.all()
+    serializer_class = BannerForHomeSerializer
+    permission_classes = [IsStaffOrReadOnly]
+
+# ============================================================
+# PRODUCTS FOR HOME VIEW
+# ============================================================
+from django.db.models import Prefetch
+class BinouvitaProductsForHomeView(generics.ListAPIView):
+
+    serializer_class = BinouvitaProductsForHomeSerializer
+
+    permission_classes = [AllowAny]
+
+    pagination_class = None
+
+    queryset = (
+        BinouvitaProduct.objects
+        .filter(is_active=True)
+        .select_related("category")
+        .prefetch_related(
+            "concerns",
+             Prefetch(
+                "images",
+                queryset=BinouvitaProductImages.objects
+                .order_by("id")[:1],
+                to_attr="first_images"
+            )
+        )
+        .order_by("-id")
+    )

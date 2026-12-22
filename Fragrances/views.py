@@ -114,7 +114,9 @@ class NotesViewSet(
     generics.ListCreateAPIView
 ):
 
-    queryset = Notes.objects.all()
+    queryset = queryset = Notes.objects.prefetch_related(
+    "fragrance_families"
+   )
 
     serializer_class = NotesSerializer
 

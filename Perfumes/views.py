@@ -190,13 +190,18 @@ class Get_Fragrance_family_Data(StaffOnlyWriteMixin, APIView):
 
 
 # Get_products_for_home
+from django.db.models import Prefetch
 class Get_Products_for_home(StaffOnlyWriteMixin, generics.ListAPIView):
 
     serializer_class = ProductSerializer_forhome
     pagination_class=StandardPagination
 
     queryset = Product.objects.prefetch_related(
-        "pictures", "fragrance_families"
+        Prefetch(
+            "pictures",
+            queryset=Product_Pictures.objects.order_by("id")[:1],
+            to_attr="pics"
+        ), "fragrance_families"
     ).order_by("id")
     filterset_fields = ["fragrance_families", "gender", "best_selling", "new_arrival"]
     ordering_fields = ["price", "created_at"]

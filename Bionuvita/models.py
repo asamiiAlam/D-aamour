@@ -233,7 +233,7 @@ class BottleDetails(models.Model):
 
         constraints = [
             models.UniqueConstraint(
-                fields=["product", "title","position"],
+                fields=["product", "position"],
                 name="unique_product_bottle_detail"
             )
         ]
@@ -257,7 +257,7 @@ class FAQ(models.Model):
         ordering = ['order', 'id']
         constraints = [
             models.UniqueConstraint(
-                fields=['product', 'question','order'],
+                fields=['product','order'],
                 name='unique_product_faq'
             )
         ]
@@ -282,7 +282,7 @@ class RepresentativeOfProduct(models.Model):
         on_delete=models.CASCADE,
         related_name='representatives'
     )
-    represtative_name=models.CharField(max_length=255)
+    representative_name=models.CharField(max_length=255)
     position=models.CharField(max_length=255)
     image=models.ImageField(upload_to='binouvita/representatives/')
 
@@ -559,3 +559,25 @@ class QualityPromiseDetails(SingletonModel):
   description_3=models.TextField()
   
   small_image_3=models.ImageField(upload_to='binouvita/quality_promise/')
+
+
+class BannersForHome(SingletonModel):
+
+    banner_1=models.ImageField(upload_to='binouvita/banners/')
+    banner_2=models.ImageField(upload_to='binouvita/banners/')
+    banner_3=models.ImageField(upload_to='binouvita/banners/')
+    banner_4=models.ImageField(upload_to='binouvita/banners/')
+    banner_1_title=models.CharField(max_length=255)
+    banner_2_title=models.CharField(max_length=255)
+    banner_3_title=models.CharField(max_length=255)
+    banner_4_title=models.CharField(max_length=255)
+    banner_1_description=models.TextField()
+    banner_2_description=models.TextField()
+    banner_3_description=models.TextField()
+    banner_4_description=models.TextField()
+    class Meta(SingletonModel.Meta):
+        verbose_name = "Home Banner Section"
+        verbose_name_plural = "Home Banner Section"
+
+    def __str__(self):
+        return "Home Banner Section"

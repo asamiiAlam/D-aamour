@@ -26,6 +26,7 @@ from .models import (
     OurStory,
     OurProcess,
     QualityPromiseDetails,
+    BannersForHome
 )
 
 
@@ -660,7 +661,7 @@ class RepresentativeOfProductAdmin(
     list_display = (
         "id",
         "product",
-        "represtative_name",
+        "representative_name",
         "position",
         "image_preview",
     )
@@ -672,7 +673,7 @@ class RepresentativeOfProductAdmin(
 
     search_fields = (
         "product__name",
-        "represtative_name",
+        "representative_name",
         "title",
     )
 
@@ -1320,3 +1321,98 @@ class ShopsAdmin(
         }),
 
     )
+
+
+
+
+# ============================================================
+# BANNERS FOR HOME ADMIN
+# ============================================================
+
+@admin.register(BannersForHome)
+class BannersForHomeAdmin(SingletonAdminMixin, admin.ModelAdmin):
+
+    list_display = (
+        "id",
+        "banner_1_title",
+        "banner_2_title",
+        "banner_3_title",
+        "banner_4_title",
+    )
+
+    readonly_fields = (
+        "banner_1_preview",
+        "banner_2_preview",
+        "banner_3_preview",
+        "banner_4_preview",
+    )
+
+    save_on_top = True
+
+    fieldsets = (
+
+        ("Banner 1", {
+            "fields": (
+                "banner_1_title",
+                "banner_1_description",
+                "banner_1",
+                "banner_1_preview",
+            )
+        }),
+
+        ("Banner 2", {
+            "fields": (
+                "banner_2_title",
+                "banner_2_description",
+                "banner_2",
+                "banner_2_preview",
+            )
+        }),
+
+        ("Banner 3", {
+            "fields": (
+                "banner_3_title",
+                "banner_3_description",
+                "banner_3",
+                "banner_3_preview",
+            )
+        }),
+
+        ("Banner 4", {
+            "fields": (
+                "banner_4_title",
+                "banner_4_description",
+                "banner_4",
+                "banner_4_preview",
+            )
+        }),
+
+    )
+
+    def get_banner_preview(self, image):
+
+        if image:
+            return format_html(
+                '<img src="{}" style="width:350px; '
+                'max-width:100%; height:auto; '
+                'border-radius:10px; object-fit:contain;" />',
+                image.url
+            )
+
+        return "No image uploaded"
+
+    @admin.display(description="Banner 1 Preview")
+    def banner_1_preview(self, obj):
+        return self.get_banner_preview(obj.banner_1)
+
+    @admin.display(description="Banner 2 Preview")
+    def banner_2_preview(self, obj):
+        return self.get_banner_preview(obj.banner_2)
+
+    @admin.display(description="Banner 3 Preview")
+    def banner_3_preview(self, obj):
+        return self.get_banner_preview(obj.banner_3)
+
+    @admin.display(description="Banner 4 Preview")
+    def banner_4_preview(self, obj):
+        return self.get_banner_preview(obj.banner_4)

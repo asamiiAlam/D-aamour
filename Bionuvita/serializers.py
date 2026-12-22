@@ -1,6 +1,6 @@
 
 from rest_framework import serializers
-
+from django.db import transaction
 from .models import (
     BinouvitaCategory,
     BinouvitaConcern,
@@ -25,6 +25,8 @@ from .models import (
     OurStory,
     OurProcess,
     QualityPromiseDetails,
+    BannersForHome,
+   
 )
 
 
@@ -154,7 +156,7 @@ class RepresentativeOfProductSerializer(serializers.ModelSerializer):
             "product",
             "title",
             "description",
-            "represtative_name",
+            "representative_name",
             "position",
             "image",
         ]
@@ -163,66 +165,111 @@ class RepresentativeOfProductSerializer(serializers.ModelSerializer):
 # ============================================================
 # PRODUCT SERIALIZER
 # ============================================================
+class CategoryForHomeSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = BinouvitaCategory
+        fields = ["id", "name", ]
+class ConcernForHomeSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = BinouvitaConcern
+        fields = ["id", "name"]
+class BinouvitaProductsForHomeSerializer(serializers.ModelSerializer):
+    one_img= serializers.SerializerMethodField()
+    def get_one_img(self, obj):
 
+        if not obj.first_images:
+            return None
+
+        image_url = obj.first_images[0].image.url
+
+        request = self.context.get("request")
+
+        if request is not None:
+            return request.build_absolute_uri(image_url)
+
+        return image_url
+    category=CategoryForHomeSerializer(
+      
+        read_only=True
+    )
+    concerns=ConcernForHomeSerializer(
+       
+        many=True,
+        read_only=True
+    )
+    class Meta:
+        model = BinouvitaProduct
+        fields = ["id", "name", "price","category","concerns", "one_img"]
 class BinouvitaProductSerializer(serializers.ModelSerializer):
 
     category_details = BinouvitaCategorySerializer(
         source="category",
-        read_only=True,
+        read_only=True
     )
 
     certificates_details = BinouvitaCertificationSerializer(
         source="certificates",
         many=True,
-        read_only=True,
+        read_only=True
     )
 
     concerns_details = BinouvitaConcernSerializer(
         source="concerns",
         many=True,
-        read_only=True,
+        read_only=True
     )
 
     ingredients_details = BinouvitaIngredientSerializer(
         source="ingredients",
         many=True,
-        read_only=True,
+        read_only=True
     )
 
+    # Upload multiple images
+    uploaded_images = serializers.ListField(
+        child=serializers.ImageField(
+            allow_empty_file=False
+        ),
+        write_only=True,
+        required=False,
+        allow_empty=False
+    )
+
+    # Return all product images
     images = BinouvitaProductImagesSerializer(
         many=True,
-        read_only=True,
+        read_only=True
     )
 
     highlights = ProductHighlightSerializer(
         many=True,
-        read_only=True,
+        read_only=True
     )
 
     ways_to_enjoy = WaysToEnjoySerializer(
         read_only=True,
-        allow_null=True,
+        allow_null=True
     )
 
     bottle_details = BottleDetailsSerializer(
         many=True,
-        read_only=True,
+        read_only=True
     )
 
     faqs = FAQSerializer(
         many=True,
-        read_only=True,
+        read_only=True
     )
 
     trusted_by_section = TrustedBySectionForProductSerializer(
         many=True,
-        read_only=True,
+        read_only=True
     )
 
     representative_details = RepresentativeOfProductSerializer(
         source="representatives",
         read_only=True,
-        allow_null=True,
+        allow_null=True
     )
 
     class Meta:
@@ -251,7 +298,9 @@ class BinouvitaProductSerializer(serializers.ModelSerializer):
             "price",
             "is_active",
 
+            "uploaded_images",
             "images",
+
             "highlights",
             "ways_to_enjoy",
             "bottle_details",
@@ -270,6 +319,49 @@ class BinouvitaProductSerializer(serializers.ModelSerializer):
             "updated_at",
         ]
 
+    # Require at least one image during creation
+    def validate(self, attrs):
+
+        if self.instance is None and not attrs.get("uploaded_images"):
+            raise serializers.ValidationError({
+                "uploaded_images": [
+                    "At least one product image is required."
+                ]
+            })
+
+        return attrs
+
+    # Create product with multiple images
+    @transaction.atomic
+    def create(self, validated_data):
+
+        images = validated_data.pop("uploaded_images")
+
+        product = super().create(validated_data)
+
+        for image in images:
+            BinouvitaProductImages.objects.create(
+                product=product,
+                image=image
+            )
+
+        return product
+
+    # Update product and append new images
+    @transaction.atomic
+    def update(self, instance, validated_data):
+
+        images = validated_data.pop("uploaded_images", [])
+
+        instance = super().update(instance, validated_data)
+
+        for image in images:
+            BinouvitaProductImages.objects.create(
+                product=instance,
+                image=image
+            )
+
+        return instance
 
 # ============================================================
 # HERO SERIALIZER
@@ -517,3 +609,17 @@ class ShopsSerializer(serializers.ModelSerializer):
             "created_at",
             "updated_at",
         ]
+
+
+class BannerForHomeSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = BannersForHome
+        fields = "__all__"
+        read_only_fields = [
+            "id",
+            "created_at",
+            "updated_at",
+        ]
+
+

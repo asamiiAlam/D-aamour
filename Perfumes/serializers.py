@@ -193,9 +193,8 @@ class ProductSerializer_forhome(serializers.ModelSerializer):
     pics = serializers.SerializerMethodField()
 
     def get_pics(self, obj):
-        picture = obj.pictures.first()
-
-        if picture:
+        if obj.pics:
+            picture = obj.pics[0]  # Get the first image from the prefetch_related queryset
             return ProductPictureSerializer(
                 picture,
                 context=self.context

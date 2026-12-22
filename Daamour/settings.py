@@ -28,14 +28,17 @@ DEBUG = True
 ALLOWED_HOSTS = [
     '127.0.0.1',
     'localhost',
-    '192.168.68.64',
+    '192.168.68.73',
 ]
+CORS_ALLOW_ALL_ORIGINS = True
 CORS_ALLOWED_ORIGINS = [
     "http://localhost:3000",
     "http://127.0.0.1:3000",
     "http://localhost:3001",
     "http://127.0.0.1:3001",
-]
+    "http://192.168.68.53:3000",
+    "http://192.168.68.53:3001",
+ ]
 
 # Application definition
 

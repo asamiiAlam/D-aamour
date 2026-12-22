@@ -9,6 +9,7 @@ from .views import (
     BinouvitaCertificationViewSet,
     BinouvitaProductImagesViewSet,
     BinouvitaProductViewSet,
+    BinouvitaProductsForHomeView,
     ProductHighlightViewSet,
     WaysToEnjoyViewSet,
     BottleDetailsViewSet,
@@ -26,6 +27,7 @@ from .views import (
     QualityPromiseDetailsViewSet,
     BinouvitaContactFormSubmissionViewSet,
     ShopsViewset,
+    BannersForHomeViewSet
 )
 
 
@@ -193,8 +195,18 @@ router.register(
     ShopsViewset,
     basename="bionuvita-shops"
 )
+router.register(
+    r"banners-for-home",
+    BannersForHomeViewSet,
+    basename="bionuvita-banners-for-home"
+)
 
 
 urlpatterns = [
     path("", include(router.urls)),
+     path(
+        "home/products/",
+        BinouvitaProductsForHomeView.as_view(),
+        name="binouvita-home-products"
+    ),
 ]
