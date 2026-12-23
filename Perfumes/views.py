@@ -56,7 +56,7 @@ class FragranceFamilyDetailView(
 
 class ProductViewSet(StaffOnlyWriteMixin, generics.ListCreateAPIView):
     queryset = Product.objects.prefetch_related(
-        "fragrance_families", "pictures"
+        "fragrance_families", "pictures","ingredients"
     ).order_by("id")
     serializer_class = ProductSerializer
     pagination_class = StandardPagination
@@ -70,7 +70,7 @@ class ProductViewSet(StaffOnlyWriteMixin, generics.ListCreateAPIView):
 
 
 class ProductDetailView(StaffOnlyWriteMixin, generics.RetrieveUpdateDestroyAPIView):
-    queryset = Product.objects.prefetch_related("fragrance_families", "pictures").all()
+    queryset = Product.objects.prefetch_related("fragrance_families", "pictures","ingredients").all()
     serializer_class = ProductSerializer
 
 
@@ -78,14 +78,15 @@ class ProductPictureViewSet(StaffOnlyWriteMixin, generics.RetrieveUpdateDestroyA
     queryset = Product_Pictures.objects.all()
     serializer_class = ProductPictureSerializer
     parser_classes = [MultiPartParser, FormParser]
-
     def perform_destroy(self, instance):
 
-        picture_count = Product_Pictures.objects.filter(
+        has_other_pictures = Product_Pictures.objects.filter(
             product_id=instance.product_id
-        ).count()
+        ).exclude(
+            pk=instance.pk
+        ).exists()
 
-        if picture_count <= 1:
+        if not has_other_pictures:
             raise serializers.ValidationError(
                 {"image": "A product must have at least one picture."}
             )
@@ -115,7 +116,7 @@ class Find_Similar_Products(StaffOnlyWriteMixin, generics.ListAPIView):
                 fragrance_families__in=fragrance_families, price__lte=price
             )
             .exclude(id=product_id)
-            .prefetch_related("fragrance_families", "pictures")
+            .prefetch_related("fragrance_families", "pictures","ingredients")
             .distinct()[:3]
         )
 
@@ -148,8 +149,9 @@ class DiscoverLayer_pic_ListView(StaffOnlyWriteMixin, generics.ListCreateAPIView
 
     def get_queryset(self):
         product_id = self.kwargs["pk"]
-        return Discover_Layer_pictures.objects.filter(product_id=product_id)
-
+        return Discover_Layer_pictures.objects.select_related(
+        "product"
+        ).filter(product_id=product_id)
     def perform_create(self, serializer):
         product_id = self.kwargs["pk"]
         product = get_object_or_404(Product, pk=product_id)
@@ -163,7 +165,7 @@ class DiscoverLayer_pic_ListView(StaffOnlyWriteMixin, generics.ListCreateAPIView
 class DiscoverLayer_pic_DetailView(
     StaffOnlyWriteMixin, generics.RetrieveUpdateDestroyAPIView
 ):
-    queryset = Discover_Layer_pictures.objects.all()
+    queryset = Discover_Layer_pictures.objects.select_related("product")
     serializer_class = DiscoverLayer_pic_Serializer
     parser_classes = [MultiPartParser, FormParser]
     lookup_field = "product_id"
@@ -201,7 +203,7 @@ class Get_Products_for_home(StaffOnlyWriteMixin, generics.ListAPIView):
             "pictures",
             queryset=Product_Pictures.objects.order_by("id")[:1],
             to_attr="pics"
-        ), "fragrance_families"
+        ), "ingredients"
     ).order_by("id")
     filterset_fields = ["fragrance_families", "gender", "best_selling", "new_arrival"]
     ordering_fields = ["price", "created_at"]

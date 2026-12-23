@@ -83,7 +83,7 @@ class FooterSerializer(SingletonModelSerializer):
 
 
 # Our Recommendations Serializer
-class OurRecommendationsSerializer(SingletonModelSerializer):
+class   OurRecommendationsSerializer(SingletonModelSerializer):
 
     products = serializers.PrimaryKeyRelatedField(
         many=True,

@@ -3,6 +3,7 @@ from rest_framework.permissions import AllowAny
 from rest_framework.permissions import AllowAny
 from rest_framework import viewsets
 from Daamour.permissions import IsStaffOrReadOnly
+from django.db.models import Prefetch
 from Bionuvita.models import (
     
     
@@ -46,6 +47,7 @@ BinouvitaProductsForHomeSerializer,
  BinouvitaProductSerializer,
  BionuvitaContactInfoSerializer,
  BottleDetailsSerializer,
+CategoryWithProductsSerializer,
  FAQSerializer,
  FindUsOnSerializer,
  HeroSerializer,
@@ -160,9 +162,37 @@ class BinouvitaProductViewSet(viewsets.ModelViewSet):
     permission_classes = [IsStaffOrReadOnly]
 
 
+#import prefetch
 
 class HeroViewset(viewsets.ModelViewSet):
-    queryset = Hero.objects.all()
+    queryset = Hero.objects.select_related(
+    "product_1__category",
+    "product_2__category",
+    "product_3__category",
+    "product_1",
+    "product_2",
+    "product_3",
+   ).prefetch_related(
+    "product_1__concerns",
+    "product_2__concerns",
+    "product_3__concerns",
+
+    Prefetch(
+        "product_1__images",
+        queryset=BinouvitaProductImages.objects.order_by("id")[:1],
+        to_attr="first_images"
+    ),
+    Prefetch(
+        "product_2__images",
+        queryset=BinouvitaProductImages.objects.order_by("id")[:1],
+        to_attr="first_images"
+    ),
+    Prefetch(
+        "product_3__images",
+        queryset=BinouvitaProductImages.objects.order_by("id")[:1],
+        to_attr="first_images"
+    )
+    )
     serializer_class = HeroSerializer
     permission_classes = [IsStaffOrReadOnly]
 
@@ -195,7 +225,36 @@ class WellnessNeedsViewSet(viewsets.ModelViewSet):
 
 
 class OurProductsViewSet(viewsets.ModelViewSet):
-    queryset = OurProducts.objects.all()
+    queryset = OurProducts.objects.select_related(
+        "product_1__category",
+        "product_2__category",
+        "product_3__category",
+        "product_1",
+        "product_2",
+        "product_3",
+       ).prefetch_related(
+        "product_1__concerns",
+        "product_2__concerns",
+        "product_3__concerns",
+    
+        Prefetch(
+            "product_1__images",
+            queryset=BinouvitaProductImages.objects.order_by("id")[:1],
+            to_attr="first_images"
+        ),
+        Prefetch(
+            "product_2__images",
+            queryset=BinouvitaProductImages.objects.order_by("id")[:1],
+            to_attr="first_images"
+        ),
+        Prefetch(
+            "product_3__images",
+            queryset=BinouvitaProductImages.objects.order_by("id")[:1],
+            to_attr="first_images"
+        )
+        )
+    
+
     serializer_class = OurProductsSerializer
     permission_classes = [IsStaffOrReadOnly]
 
@@ -245,17 +304,54 @@ class BinouvitaProductsForHomeView(generics.ListAPIView):
     pagination_class = None
 
     queryset = (
-        BinouvitaProduct.objects
-        .filter(is_active=True)
-        .select_related("category")
-        .prefetch_related(
+    BinouvitaProduct.objects
+    .filter(is_active=True)
+    .select_related("category")
+    .only(
+        "id",
+        "name",
+        "price",
+        "category_id",
+        "category__id",
+        "category__name",
+    )
+    .prefetch_related(
+        Prefetch(
             "concerns",
-             Prefetch(
-                "images",
-                queryset=BinouvitaProductImages.objects
-                .order_by("id")[:1],
-                to_attr="first_images"
+            queryset=BinouvitaConcern.objects.only("id", "name")
+        ),
+        Prefetch(
+            "images",
+            queryset=BinouvitaProductImages.objects
+            .only("id", "product_id", "image")
+            .order_by("id")[:1],
+            to_attr="first_images"
+        )
+    )
+    .order_by("-id")
+    )
+
+class CategoryWithProducts(generics.ListAPIView):
+    serializer_class = CategoryWithProductsSerializer
+    permission_classes = [AllowAny]
+    pagination_class = None
+
+  
+    def get_queryset(self):
+        return BinouvitaCategory.objects.only(
+            "id",
+            "name",
+            "description"
+        ).prefetch_related(
+            Prefetch(
+                "products",
+                queryset=BinouvitaProduct.objects.filter(
+                    is_active=True
+                ).only(
+                    "id",
+                    "name",
+                    "category_id"
+                ).order_by("-created_at", "-id")[:3],
+                to_attr="active_products"
             )
         )
-        .order_by("-id")
-    )
