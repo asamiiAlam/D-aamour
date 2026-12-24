@@ -47,6 +47,7 @@ urlpatterns = [
     path('story/', include('Story.urls')),
     path('contact/', include('Contact.urls')),
     path("bionuvita/", include("Bionuvita.urls")),
+    path('GFORS/', include('GFORS.urls')),
    
 
 ]

@@ -62,6 +62,7 @@ INSTALLED_APPS = [
     'Fragrances',
     'rest_framework_simplejwt.token_blacklist',
     'Story',
+    'GFORS',
 
     'Contact',
 ]
