@@ -267,39 +267,34 @@ class ContactSubmissionViewSet(viewsets.ModelViewSet):
     permission_classes = [IsStaffOrReadOnly]
 
 
+
+
+from django.db.models import Prefetch
+
+
 # ============================================================
-# Category With Count
+# OUR BEST SELLERS VIEWSET
 # ============================================================
-
-class CategoryWithCountViewSet(viewsets.ModelViewSet):
-
-    queryset = Category.objects.annotate(
-        product_count=Count(
-            "products",
-            filter=Q(products__is_active=True)
-        )
-    )
-
-    serializer_class = CategoryWithCountSerializer
-
-    permission_classes = [IsStaffOrReadOnly]
-
-
 
 class OurBestSellersViewSet(viewsets.ModelViewSet):
 
     queryset = OurBestSellers.objects.prefetch_related(
         Prefetch(
             "products",
-            queryset=Product.objects.filter(is_active=True).prefetch_related(
-                Prefetch(
-                    "pictures",
-                    queryset=ProductPicture.objects.filter(is_active=True)[:1],
-                )
-            ),
+            queryset=Product.objects.filter(
+                is_active=True
+            ).select_related(
+                "category"
+            ).prefetch_related(
+                "ingredients",
+                "shops",
+                "pictures",
+            )
         )
     )
 
     serializer_class = OurBestSellersSerializer
 
     permission_classes = [IsStaffOrReadOnly]
+
+    pagination_class = None

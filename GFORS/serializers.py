@@ -1,18 +1,26 @@
 from .models import (
     
+    Certification,
     DisplayIngredients,
     GFORSFooter,
     Hero,
     OurBestSellers,
+    OurStoryHome,
     ProductVariant,
     RoundTable,
+    SKinCareRoutine,
     SingletonModelSerializer, 
     Category,
     Ingredients,
     Store,
     Product,
     ProductPicture,
-    ContactSubmission
+    ContactSubmission,
+    ProductCollectionPage,
+    FAQPicture,
+    SeeIngrediens,
+    ShapingTheFuture,
+    ProductDetails
 
 )
 
@@ -299,6 +307,12 @@ class ContactSubmissionSerializer(serializers.Serializer):
 
         fields = '__all__'
 
+class SKinCareRoutineSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = SKinCareRoutine
+
+        fields = '__all__'
 
 class DisplayIngredientSerializer(serializers.ModelSerializer):
     ingredient_details= IngredientsSerializer(many=True, read_only=True)
@@ -307,11 +321,440 @@ class DisplayIngredientSerializer(serializers.ModelSerializer):
         model = DisplayIngredients
 
         fields = '__all__'
+from django.db.models import Count, F
 
-class  OurBestSellersSerializer(serializers.ModelSerializer):
-    products= ProductSerializer(many=True, read_only=True)
+
+# ============================================================
+# OUR BEST SELLERS SERIALIZER
+# ============================================================
+
+class OurBestSellersSerializer(SingletonModelSerializer):
+
+    products = ProductSerializer(
+        many=True,
+        read_only=True
+    )
+
+    product_ids = serializers.PrimaryKeyRelatedField(
+        queryset=Product.objects.all(),
+        source="products",
+        many=True,
+        write_only=True
+    )
+
+    categories = serializers.SerializerMethodField()
+
+    def get_categories(self, obj):
+
+        return (
+            obj.products
+            .values(
+                "category_id",
+                category_name=F("category__name")
+            )
+            .annotate(
+                product_count=Count("id")
+            )
+            .order_by("category_name")
+        )
 
     class Meta:
         model = OurBestSellers
 
+        fields = [
+            "id",
+            "title",
+            "products",
+            "product_ids",
+            "categories",
+        ]
+
+        read_only_fields = ["id"]
+
+# ============================================================
+# PRODUCT SERIALIZER
+# ============================================================
+
+class ProductCollectionPageSerializer(SingletonModelSerializer):
+    products = ProductSerializer(many=True, read_only=True)
+
+    class Meta:
+        model = ProductCollectionPage
+
+        exclude = ["singleton"]
+
+        read_only_fields = [
+            "id",
+            "created_at",
+            "updated_at",
+        ]
+
+
+
+# ============================================================
+# FAQ PICTURE SERIALIZER
+# ============================================================
+
+class FAQPictureSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = FAQPicture
+
+        fields = "__all__"
+
+        read_only_fields = [
+            "id",
+            "created_at",
+            "updated_at",
+        ]
+
+# ============================================================
+# OUR STORY HOME SERIALIZER
+# ============================================================
+class OurStoryHomeSerializer(SingletonModelSerializer):
+
+    class Meta:
+        model = OurStoryHome
+
+        exclude = ["singleton"]
+
+        read_only_fields = [
+            "id",
+            "created_at",
+            "updated_at",
+        ]
+
+# ============================================================
+# SEE INGREDIENS SERIALIZER
+# ============================================================
+class SeeIngrediensSerializer(serializers.ModelSerializer):
+    ingredients= IngredientsSerializer(many=True, read_only=True)
+
+    class Meta:
+        model = SeeIngrediens
+
+        fields = '__all__'
+
+# ============================================================
+# Shaping The FUture SERIALIZER
+# ============================================================
+class ShapingTheFutureSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = ShapingTheFuture
+
+        fields = '__all__'
+
+from .models import SystemOfCare
+
+
+# ============================================================
+# FORMULATE ITEM SERIALIZER
+# ============================================================
+
+class FormulateItemSerializer(serializers.Serializer):
+
+    name = serializers.CharField(max_length=255)
+
+    status = serializers.CharField(max_length=100)
+
+    icon_name = serializers.CharField(
+        max_length=100,
+        required=False
+    )
+
+
+# ============================================================
+# SYSTEM OF CARE SERIALIZER
+# ============================================================
+
+class SystemOfCareSerializer(SingletonModelSerializer):
+
+    ingredients_points = serializers.JSONField()
+
+    formulate_items = serializers.JSONField()
+
+    class Meta:
+        model = SystemOfCare
+
+        exclude = ["singleton"]
+
+        read_only_fields = [
+            "id",
+            "created_at",
+            "updated_at",
+        ]
+
+    def validate_ingredients_points(self, value):
+
+        field = serializers.ListField(
+            child=serializers.CharField(max_length=255),
+            allow_empty=False
+        )
+
+        return field.run_validation(value)
+
+    def validate_formulate_items(self, value):
+
+        serializer = FormulateItemSerializer(
+            data=value,
+            many=True,
+            allow_empty=False
+        )
+
+        serializer.is_valid(raise_exception=True)
+
+        return serializer.validated_data
+# ============================================================
+# product certifications SERIALIZER
+# ============================================================
+class CertificationSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = Certification
+
+        fields = [
+            "id",
+            "certification_logo_1",
+            "certification_logo_2",
+            "certification_logo_3",
+            "certification_caption",
+        ]
+
+        read_only_fields = ["id"]
+# ============================================================
+# product Details
+# ============================================================
+# ============================================================
+# PRODUCT BENEFIT TIMELINE ITEM SERIALIZER
+# ============================================================
+
+class ProductBenefitTimelineItemSerializer(serializers.Serializer):
+
+    day = serializers.IntegerField(min_value=1)
+
+    title = serializers.CharField(max_length=255)
+
+    points = serializers.ListField(
+        child=serializers.CharField(max_length=500),
+        allow_empty=False
+    )
+
+class ProductDetailsSerializer(serializers.ModelSerializer):
+    certifications= CertificationSerializer(many=True, read_only=True)
+    benefits_with_days= serializers.JSONField()
+    def validate_benefits_with_days(self, value):
+
+        serializer = ProductBenefitTimelineItemSerializer(
+            data=value,
+            many=True,
+            allow_empty=False
+        )
+
+        serializer.is_valid(raise_exception=True)
+        validated_data = serializer.validated_data
+
+        days = [item["day"] for item in validated_data]
+
+        if len(days) != len(set(days)):
+            raise serializers.ValidationError(
+                "Duplicate days are not allowed."
+            )
+
+        return validated_data
+
+       
+    class Meta:
+        model = ProductDetails
+
         fields ='__all__'
+
+        read_only_fields = ["id"]
+
+from django.db import transaction
+from django.db.models import Max
+
+from rest_framework import serializers
+
+from .models import Gallery, GalleryImage
+
+
+# ============================================================
+# GALLERY IMAGE SERIALIZER
+# ============================================================
+
+class GalleryImageSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = GalleryImage
+
+        fields = [
+            "id",
+            "gallery",
+            "image",
+            "order",
+            "is_active",
+            "created_at",
+        ]
+
+        read_only_fields = [
+            "id",
+            "created_at",
+        ]
+
+
+# ============================================================
+# GALLERY IMAGE DISPLAY SERIALIZER
+# ============================================================
+
+class GalleryImageDisplaySerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = GalleryImage
+
+        fields = [
+            "id",
+            "image",
+            "order",
+        ]
+
+
+# ============================================================
+# GALLERY SERIALIZER
+# ============================================================
+
+class GallerySerializer(SingletonModelSerializer):
+
+    images = GalleryImageDisplaySerializer(
+        many=True,
+        read_only=True
+    )
+
+    
+    class Meta:
+        model = Gallery
+
+        fields = [
+            "id",
+            "label",
+            "heading",
+            "description",
+            "images",
+            
+        ]
+
+        read_only_fields = ["id"]
+
+
+from rest_framework import serializers
+
+from .models import (
+    BrandStoryHero,
+    BrandPhilosophy,
+    BrandTechnology,
+)
+
+
+# ============================================================
+# 1. BRAND STATISTICS ITEM SERIALIZER
+# ============================================================
+
+class BrandStatisticsItemSerializer(serializers.Serializer):
+
+    value = serializers.CharField(max_length=50)
+
+    label = serializers.CharField(max_length=255)
+
+
+# ============================================================
+# 2. BRAND STORY HERO SERIALIZER
+# ============================================================
+
+class BrandStoryHeroSerializer(SingletonModelSerializer):
+
+    statistics = serializers.JSONField()
+
+    def validate_statistics(self, value):
+
+        serializer = BrandStatisticsItemSerializer(
+            data=value,
+            many=True,
+            allow_empty=False
+        )
+
+        serializer.is_valid(raise_exception=True)
+
+        return serializer.validated_data
+
+    class Meta:
+        model = BrandStoryHero
+
+        exclude = ["singleton"]
+
+        read_only_fields = [
+            "id",
+            "created_at",
+            "updated_at",
+        ]
+
+
+# ============================================================
+# 3. BRAND PHILOSOPHY ITEM SERIALIZER
+# ============================================================
+
+class BrandPhilosophyItemSerializer(serializers.Serializer):
+
+    title = serializers.CharField(max_length=255)
+
+    description = serializers.CharField(max_length=2000)
+
+
+# ============================================================
+# 4. BRAND PHILOSOPHY SERIALIZER
+# ============================================================
+
+class BrandPhilosophySerializer(SingletonModelSerializer):
+
+    accordion_items = serializers.JSONField()
+
+    def validate_accordion_items(self, value):
+
+        serializer = BrandPhilosophyItemSerializer(
+            data=value,
+            many=True,
+            allow_empty=False
+        )
+
+        serializer.is_valid(raise_exception=True)
+
+        return serializer.validated_data
+
+    class Meta:
+        model = BrandPhilosophy
+
+        exclude = ["singleton"]
+
+        read_only_fields = [
+            "id",
+            "created_at",
+            "updated_at",
+        ]
+
+
+# ============================================================
+# 5. BRAND TECHNOLOGY SERIALIZER
+# ============================================================
+
+class BrandTechnologySerializer(SingletonModelSerializer):
+
+    class Meta:
+        model = BrandTechnology
+
+        exclude = ["singleton"]
+
+        read_only_fields = [
+            "id",
+            "created_at",
+            "updated_at",
+        ]
+
+

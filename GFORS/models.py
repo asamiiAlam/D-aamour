@@ -1,5 +1,6 @@
 from django.db import models
 from Home.models import SingletonModel
+from django.core.validators import MinValueValidator, MaxValueValidator
 # ============================================================
 # Products
 # ============================================================
@@ -21,7 +22,7 @@ class Store(models.Model):
         verbose_name_plural = "Stores"
 
 class Category(models.Model):
-    name = models.CharField(max_length=255)
+    name = models.CharField(max_length=255,unique=True)
     description = models.TextField(blank=True, null=True)
 
     def __str__(self):
@@ -37,7 +38,7 @@ class Ingredients(models.Model):
     icon_pic = models.ImageField(upload_to="gfors/ingredients/icons/", blank=True, null=True)
     Skin_Role = models.TextField(blank=True, null=True)      
     catchphrase = models.TextField(blank=True, null=True)
-    display_pic= models.ImageField(upload_to="gfors/ingredients/display_pics/", blank=True, null=True)
+    display_pic_for_homepage= models.ImageField(upload_to="gfors/ingredients/display_pics/", blank=True, null=True)
     def __str__(self):
         return self.name
 
@@ -158,9 +159,12 @@ class ProductPicture(models.Model):
         verbose_name = "Product Picture"
         verbose_name_plural = "Product Pictures"
         ordering = ["id"]
-
-
-
+class Certification(models.Model):
+    certification_name= models.CharField(max_length=255)
+    certification_description= models.TextField()
+    certification_pic= models.ImageField(upload_to="gfors/products/certifications/")
+    created_at = models.DateTimeField(auto_now_add=True)
+    
 
 # ============================================================
 # GFORS FOOTER
@@ -209,6 +213,30 @@ class GFORSFooter(SingletonModel):
 # ============================================================
 # Home
 # ============================================================
+class SeeIngrediens(models.Model):
+    head_title= models.CharField(max_length=255)
+    cta_title= models.CharField(max_length=255)
+    ingredients= models.ManyToManyField(Ingredients, related_name="see_ingredients")
+    class Meta:
+        verbose_name = "GFORS See Ingredients"
+        verbose_name_plural = "GFORS See Ingredients"
+class SkinCareRoutine(SingletonModel):
+    pic_1_title= models.CharField(max_length=255)
+    pic_1_description= models.TextField()
+    pic_1= models.ImageField(upload_to="gfors/skin_care_routine/")
+    pic_1_inner_title= models.CharField(max_length=255)
+    pic_1_inner_description= models.TextField()
+    pic_2= models.ImageField(upload_to="gfors/skin_care_routine/")
+    pic_2_title= models.CharField(max_length=255)
+    pic_2_description= models.TextField()
+    pic_2_inner_title= models.CharField(max_length=255)
+    pic_2_inner_description= models.TextField()
+    pic_3= models.ImageField(upload_to="gfors/skin_care_routine/")
+    pic_3_title= models.CharField(max_length=255)
+    pic_3_description= models.TextField()
+    pic_3_inner_title= models.CharField(max_length=255)
+    pic_3_inner_description= models.TextField()
+
 class OurBestSellers(SingletonModel):
 
     title = models.CharField(max_length=255)
@@ -229,14 +257,18 @@ class DisplayIngredients(models.Model):
     ingredients= models.ManyToManyField(Ingredients, related_name="display_ingredients")
 class OurStoryHome(SingletonModel):
     title= models.CharField(max_length=255)
-    description= models.TextField()
+    bottom_description= models.TextField()
     Korean_origin_title= models.CharField(max_length=255)
+    korean_origin_number= models.CharField(max_length=255)
     Korean_origin_description= models.TextField()
     Global_reach_title= models.CharField(max_length=255)
     Global_reach_description= models.TextField()
+    Global_reach_number= models.CharField(max_length=255)
     Our_Next_Chapter_title= models.CharField(max_length=255)
     Our_Next_Chapter_description= models.TextField()
+    Our_Next_Chapter_number= models.CharField(max_length=255)
     cta_title= models.CharField(max_length=255)
+    picture= models.ImageField(upload_to="gfors/our_story_home/")
 
 
 
@@ -271,7 +303,15 @@ class Hero(SingletonModel):
 # ============================================================
 # Contact
 # ============================================================
+class FAQPicture(models.Model):
+    image = models.ImageField(upload_to="gfors/faqs/images/")
 
+    def __str__(self):
+        return f"FAQ Picture {self.pk}"
+
+    class Meta:
+        verbose_name = "FAQ Picture"
+        verbose_name_plural = "FAQ Pictures"
 class ContactFAQ(models.Model):
 
 
@@ -283,11 +323,7 @@ class ContactFAQ(models.Model):
         ordering = ['order', 'id']
         verbose_name = "FAQS"
 
-class ConactPic(models.Model):
-    image=models.ImageField(upload_to='GFORS/contact/images/')
-    class Meta:
-        verbose_name = "Contact Image"
-        verbose_name_plural = "Contact Images"
+
 # ============================================================
 # CONTACT PAGE
 # ============================================================
@@ -295,10 +331,6 @@ class ConactPic(models.Model):
 class ContactPage(SingletonModel):
 
     heading = models.TextField()
-
-    form_title = models.CharField(max_length=255)
-
-    form_description = models.TextField()
 
     image = models.ImageField(
         upload_to="gfors/contact/"
@@ -420,3 +452,426 @@ class ContactSubmission(models.Model):
         verbose_name_plural = "Contact Submissions"
         ordering = ["-created_at"]
 
+
+
+
+# ============================================================
+    # Product Collection Page
+# ============================================================
+class ProductCollectionPage(SingletonModel):
+
+    title = models.CharField(max_length=255)
+    products= models.ManyToManyField(
+        Product,
+        related_name="collection_page_products"
+    )
+    description = models.TextField()
+
+    hero_image = models.ImageField(
+        upload_to="gfors/products/collection_page/"
+    )
+
+    def __str__(self):
+        return self.title
+
+    class Meta:
+        verbose_name = "GFORS Product Collection Page"
+        verbose_name_plural = "GFORS Product Collection Page"
+
+# ============================================================
+#Shaping The Future
+# ============================================================
+
+class ShapingTheFuture(SingletonModel):
+
+    main_title = models.CharField(max_length=255)
+    background_video= models.FileField(upload_to="gfors/shaping_the_future/")
+    title_1= models.CharField(max_length=255)
+    pic_1= models.ImageField(upload_to="gfors/shaping_the_future/")
+    description_1= models.TextField()
+    title_2= models.CharField(max_length=255)
+    description_2= models.TextField()
+    pic_2= models.ImageField(upload_to="gfors/shaping_the_future/")
+    def __str__(self):
+        return self.title
+
+    class Meta:
+        verbose_name = "GFORS Shaping The Future"
+        verbose_name_plural = "GFORS Shaping The Future"
+
+# ============================================================
+# SYSTEM OF CARE
+# ============================================================
+
+class SystemOfCare(SingletonModel):
+
+    logo = models.ImageField(
+        upload_to="gfors/system_of_care/"
+    )
+
+    subtitle = models.CharField(max_length=255)
+
+    heading = models.CharField(max_length=500)
+
+    researcher_image = models.ImageField(
+        upload_to="gfors/system_of_care/"
+    )
+
+    # ============================================================
+    # INGREDIENTS SELECTION
+    # ============================================================
+
+    ingredients_title = models.CharField(max_length=255)
+
+    ingredients_icon = models.ImageField(
+        upload_to="gfors/system_of_care/icons/"
+    )
+
+    ingredients_image = models.ImageField(
+        upload_to="gfors/system_of_care/"
+    )
+
+    ingredients_points = models.JSONField(default=list)
+
+    # ============================================================
+    # FORMULATE
+    # ============================================================
+
+    formulate_title = models.CharField(max_length=255)
+
+    formulate_icon = models.ImageField(
+        upload_to="gfors/system_of_care/icons/"
+    )
+
+    formulate_items = models.JSONField(default=list)
+
+    # ============================================================
+    # TEST AND REFINE
+    # ============================================================
+
+    test_refine_title = models.CharField(max_length=255)
+
+    test_refine_icon = models.ImageField(
+        upload_to="gfors/system_of_care/icons/"
+    )
+
+    test_refine_description = models.TextField()
+
+    test_refine_image = models.ImageField(
+        upload_to="gfors/system_of_care/"
+    )
+
+    certification_logo_1 = models.ImageField(
+        upload_to="gfors/system_of_care/certifications/"
+        blank=True,
+        null=True
+    )
+
+    certification_logo_2 = models.ImageField(
+        upload_to="gfors/system_of_care/certifications/"
+        blank=True,
+        null=True
+    )
+
+    certification_logo_3 = models.ImageField(
+        upload_to="gfors/system_of_care/certifications/"
+        blank=True,
+        null=True
+    )
+
+    certification_caption = models.CharField(max_length=255)
+
+    def __str__(self):
+        return self.heading
+
+    class Meta:
+        verbose_name = "GFORS System of Care"
+        verbose_name_plural = "GFORS System of Care"
+
+
+
+# ============================================================
+# Product Details
+# ============================================================
+class ProductFeatures(models.Model):
+    
+    product = models.ForeignKey(
+        Product,
+        on_delete=models.CASCADE,
+        related_name="product_features"
+    )
+    feature_title= models.CharField(max_length=255)
+    feature_description= models.TextField()
+    feature_icon= models.ImageField(upload_to="gfors/products/features/")
+    def __str__(self):
+        return f"{self.product.name} - Features"
+
+    class Meta:
+        verbose_name = "Product Feature"
+        verbose_name_plural = "Product Features"
+class ProductDetails(models.Model):
+
+    product = models.ForeignKey(
+        Product,
+        on_delete=models.CASCADE,
+        related_name="product_details"
+    )
+    # ============================================================
+    # Benefits
+    # ============================================================
+    benefit_alpha_pic= models.ImageField(upload_to="gfors/products/detailed_benefits/")
+    benefit_round_pic= models.ImageField(upload_to="gfors/products/detailed_benefits/")
+    benefit_small_pic= models.ImageField(upload_to="gfors/products/detailed_benefits/")
+    benefit_title= models.CharField(max_length=255)
+    benefit_description= models.TextField()
+    benefits_with_days= models.JSONField(default=list)
+    # ============================================================
+    # Ingredients Title and Description
+    # ============================================================
+    ingredient_title= models.CharField(max_length=255)
+    ingredient_description= models.TextField()
+    # ============================================================
+    # Product Features 
+    # ============================================================
+    feature_background_pic= models.ImageField(upload_to="gfors/products/detailed_benefits/")
+    feature_title= models.CharField(max_length=255)
+    # ============================================================
+    # Product Certifications
+    # ============================================================
+    certification_title= models.CharField(max_length=255)
+    certification_description= models.TextField()
+    certifications= models.ManyToManyField(
+        Certification,
+        related_name="product_certifications"
+    )
+
+    def __str__(self):
+        return f"{self.product.name} - Detailed Benefits"
+
+    class Meta:
+        verbose_name = "Product Detailed Benefits"
+        verbose_name_plural = "Product Detailed Benefits"
+
+# ============================================================
+# GALLERY
+# ============================================================
+
+class Gallery(SingletonModel):
+
+    label = models.CharField(max_length=100)
+
+    heading = models.CharField(max_length=500)
+
+    description = models.TextField()
+
+    def __str__(self):
+        return self.heading
+
+    class Meta:
+        verbose_name = "GFORS Gallery"
+        verbose_name_plural = "GFORS Gallery"
+
+
+# ============================================================
+# GALLERY IMAGE
+# ============================================================
+
+
+
+class GalleryImage(models.Model):
+
+    gallery = models.ForeignKey(
+        Gallery,
+        on_delete=models.CASCADE,
+        related_name="images"
+    )
+
+    image = models.ImageField(
+        upload_to="gfors/gallery/"
+    )
+
+    order = models.PositiveIntegerField(
+        unique=True,
+        validators=[
+            MinValueValidator(1),
+            MaxValueValidator(15)
+        ]
+    )
+
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"Gallery Image {self.order}"
+
+    class Meta:
+        verbose_name = "Gallery Image"
+        verbose_name_plural = "Gallery Images"
+
+        ordering = ["order"]
+
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(order__gte=1, order__lte=15),
+                name="gfors_gallery_order_range"
+            )
+        ]
+
+
+# ============================================================
+# 1. BRAND STORY HERO
+# ============================================================
+
+class BrandStoryHero(SingletonModel):
+
+    heading = models.CharField(max_length=500)
+
+    description = models.TextField()
+
+    cta_title = models.CharField(max_length=100)
+
+    image = models.ImageField(
+        upload_to="gfors/brand_story/hero/"
+    )
+
+    image_small_heading = models.CharField(max_length=255)
+    image_big_heading = models.CharField(max_length=255)
+
+    overlay_icon = models.ImageField(
+        upload_to="gfors/brand_story/hero/icons/"
+    )
+
+    overlay_title = models.CharField(max_length=255)
+
+    overlay_description = models.TextField()
+
+    statistics = models.JSONField(default=list)
+
+    def __str__(self):
+        return self.heading
+
+    class Meta:
+        verbose_name = "GFORS Brand Story Hero"
+        verbose_name_plural = "GFORS Brand Story Hero"
+
+
+# ============================================================
+# 2. BRAND PHILOSOPHY
+# ============================================================
+
+class BrandPhilosophy(SingletonModel):
+
+    label = models.CharField(max_length=100)
+
+    heading = models.CharField(max_length=500)
+
+    image = models.ImageField(
+        upload_to="gfors/brand_story/philosophy/"
+    )
+
+    image_title = models.CharField(max_length=255)
+    accordion_title = models.CharField(max_length=255)
+    accordion_description = models.TextField()
+    accordion_items = models.JSONField(default=list)
+
+    def __str__(self):
+        return self.heading
+
+    class Meta:
+        verbose_name = "GFORS Brand Philosophy"
+        verbose_name_plural = "GFORS Brand Philosophy"
+
+
+# ============================================================
+# 3. BRAND TECHNOLOGY
+# ============================================================
+
+class BrandTechnology(SingletonModel):
+
+    label = models.CharField(max_length=100)
+
+    heading = models.CharField(max_length=500)
+
+    description = models.TextField()
+
+    image = models.ImageField(
+        upload_to="gfors/brand_story/technology/"
+    )
+
+    technology_title = models.CharField(max_length=255)
+
+    technology_description = models.TextField()
+
+    def __str__(self):
+        return self.heading
+
+    class Meta:
+        verbose_name = "GFORS Brand Technology"
+        verbose_name_plural = "GFORS Brand Technology"
+
+# ============================================================
+# 1. BRAND MISSION AND VISION
+# ============================================================
+
+class BrandMissionVision(SingletonModel):
+
+    mission_icon = models.ImageField(
+        upload_to="gfors/brand_story/mission/"
+    )
+
+    mission_title = models.CharField(max_length=255)
+
+    mission_description = models.TextField()
+
+    mission_heading = models.CharField(max_length=500)
+
+    mission_image = models.ImageField(
+        upload_to="gfors/brand_story/mission/"
+    )
+
+    vision_icon = models.ImageField(
+        upload_to="gfors/brand_story/vision/"
+    )
+
+    vision_title = models.CharField(max_length=255)
+
+    vision_description = models.TextField()
+
+    vision_heading = models.CharField(max_length=500)
+
+    vision_image = models.ImageField(
+        upload_to="gfors/brand_story/vision/"
+    )
+
+    def __str__(self):
+        return "GFORS Mission and Vision"
+
+    class Meta:
+        verbose_name = "GFORS Mission and Vision"
+        verbose_name_plural = "GFORS Mission and Vision"
+
+
+# ============================================================
+# 2. BRAND GLOBAL STANDARDS
+# ============================================================
+
+class BrandGlobalStandards(SingletonModel):
+
+    label = models.CharField(max_length=100)
+
+    heading = models.CharField(max_length=500)
+
+    description = models.TextField()
+
+    certifications = models.ManyToManyField(
+        Certification,
+        related_name="brand_global_standards"
+    )
+
+    certification_caption = models.CharField(max_length=255)
+
+    def __str__(self):
+        return self.heading
+
+    class Meta:
+        verbose_name = "GFORS Global Standards"
+        verbose_name_plural = "GFORS Global Standards"
