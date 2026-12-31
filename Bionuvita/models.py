@@ -416,6 +416,8 @@ class BinouvitaContactFormSubmission(models.Model):
     phone = models.CharField()
     subject = models.CharField(max_length=255)
     message = models.TextField()
+    notes = models.TextField(blank=True, null=True)
+    is_read = models.BooleanField(default=False)
   
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)

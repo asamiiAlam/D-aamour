@@ -1,5 +1,5 @@
 from rest_framework import generics
-from rest_framework.permissions import AllowAny
+from rest_framework.permissions import AllowAny, IsAdminUser
 from rest_framework.permissions import AllowAny
 from rest_framework import viewsets
 from Daamour.permissions import IsStaffOrReadOnly
@@ -37,6 +37,7 @@ from Bionuvita.models import (
 
 
 from . serializers import (
+BinouvitaContactFormEditSerializer,
 BinouvitaProductsForHomeSerializer,
  BinouvitaCategorySerializer,
  BinouvitaConcernSerializer,
@@ -275,12 +276,15 @@ class QualityPromiseDetailsViewSet(viewsets.ModelViewSet):
     serializer_class = QualityPromiseDetailsSerializer
     permission_classes = [IsStaffOrReadOnly]
 
-class BinouvitaContactFormSubmissionViewSet(viewsets.ModelViewSet):
+class BinouvitaContactFormSubmissionViewSet(generics.CreateAPIView):
     queryset = BinouvitaContactFormSubmission.objects.all()
     serializer_class = BinouvitaContactFormSubmissionSerializer
     permission_classes = [AllowAny]  # Allow anyone to submit the contact form
 
-
+class BinouvitaContactFormEditSubmissionViewSet(viewsets.ModelViewSet):
+    queryset = BinouvitaContactFormSubmission.objects.all()
+    serializer_class = BinouvitaContactFormEditSerializer
+    permission_classes = [IsAdminUser]  # Only allow admin users to view/edit submissions
 class ShopsViewset(viewsets.ModelViewSet):
     queryset = Shops.objects.all()
     serializer_class = ShopsSerializer

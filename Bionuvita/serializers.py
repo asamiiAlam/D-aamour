@@ -562,7 +562,24 @@ class QualityPromiseDetailsSerializer(SingletonModelSerializer):
 # ============================================================
 # CONTACT FORM SUBMISSION SERIALIZER
 # ============================================================
+class BinouvitaContactFormEditSerializer(serializers.ModelSerializer):
 
+    class Meta:
+        model = BinouvitaContactFormSubmission
+
+        fields = "__all__"
+
+        read_only_fields = (
+            "id",
+            "first_name",
+            "last_name",
+            "email",
+            "phone",
+            "subject",
+            "message",
+            "created_at",
+            "updated_at",
+        )
 
 class BinouvitaContactFormSubmissionSerializer(serializers.ModelSerializer):
 

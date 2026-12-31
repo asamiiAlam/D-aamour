@@ -1,6 +1,8 @@
 from django.db import models
 from Home.models import SingletonModel
 from django.core.validators import MinValueValidator, MaxValueValidator
+from django.core.validators import MinValueValidator
+from decimal import Decimal
 # ============================================================
 # Products
 # ============================================================
@@ -48,8 +50,7 @@ class Ingredients(models.Model):
 # ============================================================
 # PRODUCT
 # ============================================================
-from django.core.validators import MinValueValidator
-from decimal import Decimal
+
 # ============================================================
 # PRODUCT VARIANT
 # ============================================================
@@ -99,6 +100,13 @@ class Product(models.Model):
         ordering = ["-id"]
 
 class ProductVariant(models.Model):
+    class SizeUnit(models.TextChoices):
+        ML = "ml", "Milliliter"
+        L = "l", "Liter"
+        G = "g", "Gram"
+        KG = "kg", "Kilogram"
+        OZ = "oz", "Ounce"
+        PCS = "pcs", "Pieces"
 
     product = models.ForeignKey(
         Product,
@@ -107,7 +115,7 @@ class ProductVariant(models.Model):
     )
 
     size = models.CharField(max_length=100)
-    size_unit = models.CharField(max_length=50)
+    size_unit = models.CharField(choices=SizeUnit.choices,max_length=50)
 
     price = models.DecimalField(    
         max_digits=12,
@@ -134,7 +142,7 @@ class ProductVariant(models.Model):
 
         constraints = [
             models.UniqueConstraint(
-                fields=["product", "size"],
+                fields=["product", "size","size_unit"],
                 name="gfors_unique_product_size"
             )
         ]
@@ -164,7 +172,8 @@ class Certification(models.Model):
     certification_description= models.TextField()
     certification_pic= models.ImageField(upload_to="gfors/products/certifications/")
     created_at = models.DateTimeField(auto_now_add=True)
-    
+    def __str__(self):
+        return self.certification_name
 
 # ============================================================
 # GFORS FOOTER
@@ -213,7 +222,7 @@ class GFORSFooter(SingletonModel):
 # ============================================================
 # Home
 # ============================================================
-class SeeIngrediens(models.Model):
+class SeeIngrediens(SingletonModel):
     head_title= models.CharField(max_length=255)
     cta_title= models.CharField(max_length=255)
     ingredients= models.ManyToManyField(Ingredients, related_name="see_ingredients")
@@ -239,8 +248,9 @@ class SkinCareRoutine(SingletonModel):
 
 class OurBestSellers(SingletonModel):
 
-    title = models.CharField(max_length=255)
+    cta_title = models.CharField(max_length=255)
 
+    title = models.CharField(max_length=255)
     products = models.ManyToManyField(
         Product,
         related_name="best_sellers"
@@ -303,7 +313,7 @@ class Hero(SingletonModel):
 # ============================================================
 # Contact
 # ============================================================
-class FAQPicture(models.Model):
+class FAQPicture(SingletonModel):
     image = models.ImageField(upload_to="gfors/faqs/images/")
 
     def __str__(self):
@@ -311,18 +321,32 @@ class FAQPicture(models.Model):
 
     class Meta:
         verbose_name = "FAQ Picture"
-        verbose_name_plural = "FAQ Pictures"
+        verbose_name_plural = "FAQ Picture"
 class ContactFAQ(models.Model):
 
+    order = models.PositiveIntegerField(
+        unique=True,
+        validators=[MinValueValidator(1)]
+    )
 
-    order=models.PositiveIntegerField(default=0)
-    question=models.CharField(max_length=255)
-    answer=models.TextField()
-    video=models.FileField(upload_to='GFORS/faqs/videos/', blank=True, null=True)
+    question = models.CharField(max_length=255)
+
+    answer = models.TextField()
+
+    video = models.FileField(
+        upload_to="GFORS/faqs/videos/",
+        blank=True,
+        null=True
+    )
+
+    def __str__(self):
+        return self.question
+
     class Meta:
-        ordering = ['order', 'id']
-        verbose_name = "FAQS"
-
+        ordering = ["order"]
+        verbose_name = "Contact FAQ"
+        verbose_name_plural = "Contact FAQs"
+    
 
 # ============================================================
 # CONTACT PAGE
@@ -337,62 +361,42 @@ class ContactPage(SingletonModel):
     )
 
     def __str__(self):
-        return self.form_title
+        return self.heading
 
     class Meta:
         verbose_name = "GFORS Contact Page"
         verbose_name_plural = "GFORS Contact Page"
 
 
-# ============================================================
-# CONTACT SUBJECT
-# ============================================================
-
-class ContactSubject(models.Model):
-
-    name = models.CharField(
-        max_length=255,
-        unique=True
-    )
-
-    is_active = models.BooleanField(default=True)
-
-    def __str__(self):
-        return self.name
-
-    class Meta:
-        verbose_name = "Contact Subject"
-        verbose_name_plural = "Contact Subjects"
-        ordering = ["id"]
 
 
 # ============================================================
 # CONTACT SUBMISSION
 # ============================================================
-
-class ContactSubmission(models.Model):
-
-    STATUS_CHOICES = (
-        ("pending", "Pending"),
-        ("in_progress", "In Progress"),
-        ("resolved", "Resolved"),
-    )
-    title=models.CharField(max_length=255)
-    subtitle=models.CharField(max_length=255)
-
+class ContactSubmissionForm(models.Model):
+    
     full_name = models.CharField(max_length=255)
 
     email = models.EmailField()
 
     contact_number = models.CharField(max_length=30)
 
-    subject = models.ForeignKey(
-        ContactSubject,
-        on_delete=models.PROTECT,
-        related_name="submissions"
-    )
+    subject = models.TextField()
+    
 
     message = models.TextField(max_length=5000)
+    notes=models.TextField(blank=True, null=True)
+    is_read = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    def __str__(self):
+        return f"Contact Submission from {self.full_name} - {self.email}"
+class ContactSubmission(SingletonModel):
+
+    main_header=models.CharField(max_length=255)
+    form_title=models.CharField(max_length=255)
+    form_submission=models.CharField(max_length=255)
+    
 
     pic=models.ImageField(upload_to="gfors/contact/submissions/", blank=True, null=True)
 
@@ -445,8 +449,7 @@ class ContactSubmission(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
 
     def __str__(self):
-        return f"{self.full_name} - {self.subject.name}"
-
+       return self.company_name
     class Meta:
         verbose_name = "Contact Submission"
         verbose_name_plural = "Contact Submissions"
@@ -487,13 +490,13 @@ class ShapingTheFuture(SingletonModel):
     main_title = models.CharField(max_length=255)
     background_video= models.FileField(upload_to="gfors/shaping_the_future/")
     title_1= models.CharField(max_length=255)
-    pic_1= models.ImageField(upload_to="gfors/shaping_the_future/")
+    icon_1= models.ImageField(upload_to="gfors/shaping_the_future/")
     description_1= models.TextField()
     title_2= models.CharField(max_length=255)
     description_2= models.TextField()
-    pic_2= models.ImageField(upload_to="gfors/shaping_the_future/")
+    icon_2= models.ImageField(upload_to="gfors/shaping_the_future/")
     def __str__(self):
-        return self.title
+        return self.main_title
 
     class Meta:
         verbose_name = "GFORS Shaping The Future"
@@ -562,19 +565,19 @@ class SystemOfCare(SingletonModel):
     )
 
     certification_logo_1 = models.ImageField(
-        upload_to="gfors/system_of_care/certifications/"
+        upload_to="gfors/system_of_care/certifications/",
         blank=True,
         null=True
     )
 
     certification_logo_2 = models.ImageField(
-        upload_to="gfors/system_of_care/certifications/"
+        upload_to="gfors/system_of_care/certifications/",
         blank=True,
         null=True
     )
 
     certification_logo_3 = models.ImageField(
-        upload_to="gfors/system_of_care/certifications/"
+        upload_to="gfors/system_of_care/certifications/",
         blank=True,
         null=True
     )
@@ -609,9 +612,9 @@ class ProductFeatures(models.Model):
     class Meta:
         verbose_name = "Product Feature"
         verbose_name_plural = "Product Features"
-class ProductDetails(models.Model):
+class ProductDetailedBenefits(models.Model):
 
-    product = models.ForeignKey(
+    product = models.OneToOneField(
         Product,
         on_delete=models.CASCADE,
         related_name="product_details"
@@ -875,3 +878,37 @@ class BrandGlobalStandards(SingletonModel):
     class Meta:
         verbose_name = "GFORS Global Standards"
         verbose_name_plural = "GFORS Global Standards"
+# ============================================================
+# SUSTAINABILITY
+# ============================================================
+
+class Sustainability(SingletonModel):
+
+    label = models.CharField(max_length=100)
+
+    heading = models.CharField(max_length=500)
+
+    icon_1 = models.ImageField(
+        upload_to="gfors/sustainability/icons/"
+    )
+    title_1 = models.CharField(max_length=255)
+    description_1 = models.TextField()
+
+    icon_2 = models.ImageField(
+        upload_to="gfors/sustainability/icons/"
+    )
+    title_2 = models.CharField(max_length=255)
+    description_2 = models.TextField()
+
+    icon_3 = models.ImageField(
+        upload_to="gfors/sustainability/icons/"
+    )
+    title_3 = models.CharField(max_length=255)
+    description_3 = models.TextField()
+
+    def __str__(self):
+        return self.heading
+
+    class Meta:
+        verbose_name = "GFORS Sustainability"
+        verbose_name_plural = "GFORS Sustainability"

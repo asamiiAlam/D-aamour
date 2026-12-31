@@ -27,6 +27,7 @@ from .views import (
     QualityPromiseDetailsViewSet,
     BinouvitaContactFormSubmissionViewSet,
     ShopsViewset,
+    BinouvitaContactFormEditSubmissionViewSet,
     BannersForHomeViewSet
 )
 
@@ -184,11 +185,7 @@ router.register(
 # CONTACT FORM AND SHOPS
 # ============================================================
 
-router.register(
-    r"contact-submissions",
-    BinouvitaContactFormSubmissionViewSet,
-    basename="bionuvita-contact-submission"
-)
+
 
 router.register(
     r"shops",
@@ -209,4 +206,15 @@ urlpatterns = [
         BinouvitaProductsForHomeView.as_view(),
         name="binouvita-home-products"
     ),
+    path(
+    "contact-submissions/",
+    BinouvitaContactFormSubmissionViewSet.as_view(),
+    name="bionuvita-contact-submission"
+    
+),
+path(
+    "contact-submissions/edit/",
+    BinouvitaContactFormEditSubmissionViewSet.as_view({'get': 'list', 'put': 'update', 'patch': 'partial_update'}),
+    name="bionuvita-contact-submission-edit"
+)
 ]

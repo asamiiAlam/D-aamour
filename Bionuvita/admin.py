@@ -1,6 +1,9 @@
 
 from django.contrib import admin
 from django.utils.html import format_html
+from django.db.models.functions import Now
+
+from django.utils.text import Truncator
 
 from .models import (
     BinouvitaCategory,
@@ -1213,22 +1216,22 @@ class BinouvitaContactFormSubmissionAdmin(admin.ModelAdmin):
 
     list_display = (
         "id",
+        "subject_line",
         "first_name",
         "last_name",
         "email",
         "phone",
-        "subject",
+        "message_preview",
+        "is_read",
+        "notes",
         "created_at",
     )
 
-    list_display_links = (
-        "id",
-        "email",
-    )
+    list_display_links = ("id", "subject_line", "email")
 
-    list_filter = (
-        "created_at",
-    )
+    list_editable = ("is_read", "notes")
+
+    list_filter = ("is_read", "created_at")
 
     search_fields = (
         "first_name",
@@ -1237,6 +1240,7 @@ class BinouvitaContactFormSubmissionAdmin(admin.ModelAdmin):
         "phone",
         "subject",
         "message",
+        "notes",
     )
 
     readonly_fields = (
@@ -1250,19 +1254,97 @@ class BinouvitaContactFormSubmissionAdmin(admin.ModelAdmin):
         "updated_at",
     )
 
+    fieldsets = (
+        (
+            "Customer Information",
+            {
+                "fields": (
+                    "first_name",
+                    "last_name",
+                    "email",
+                    "phone",
+                )
+            },
+        ),
+        (
+            "Customer Message",
+            {
+                "fields": (
+                    "subject",
+                    "message",
+                    "created_at",
+                )
+            },
+        ),
+        (
+            "Staff Follow-up",
+            {
+                "fields": (
+                    "is_read",
+                    "notes",
+                    "updated_at",
+                )
+            },
+        ),
+    )
+
     date_hierarchy = "created_at"
 
-    ordering = ("-created_at",)
+    ordering = ("-created_at", "-pk")
 
     list_per_page = 30
 
+    actions = ("mark_read", "mark_unread")
+
+    # Prevent manually creating customer submissions
     def has_add_permission(self, request):
         return False
 
-    def has_delete_permission(self, request, obj=None):
-        return False
+    # Display unread subjects in bold
+    @admin.display(description="Subject", ordering="subject")
+    def subject_line(self, obj):
+        subject = Truncator(obj.subject).chars(64)
+
+        return (
+            subject
+            if obj.is_read
+            else format_html("<strong>{}</strong>", subject)
+        )
+
+    # Display a short preview of the customer message
+    @admin.display(description="Message")
+    def message_preview(self, obj):
+        return Truncator(obj.message).chars(80)
+
+    # Shared helper for updating read status
+    def _mark(self, request, queryset, read):
+        changed = queryset.exclude(
+            is_read=read
+        ).update(
+            is_read=read,   
 
 
+            
+            updated_at=Now(),
+        )
+
+        self.message_user(request, f"Messages updated: {changed}")
+
+    # Bulk mark as read
+    @admin.action(
+        description="Mark selected messages as read",
+        permissions=["change"],
+    )
+    def mark_read(self, request, queryset):
+        self._mark(request, queryset, True)
+
+    # Bulk mark as unread
+    @admin.action(
+        description="Mark selected messages as unread",
+        permissions=["change"],
+    )
+    def mark_unread(self, request, queryset):
+        self._mark(request, queryset, False)
 # ============================================================
 # SHOPS ADMIN
 # ============================================================
